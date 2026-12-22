@@ -123,6 +123,21 @@ a{color:inherit}
 .feedback.wrong{background:var(--surface);border:1px solid var(--accent);color:var(--accent)}
 .feedback.empty{background:var(--jade-bg);color:var(--text)}
 .feedback .hz{font-size:30px;color:var(--text);vertical-align:-4px}
+.repeat-panel{border:2px solid var(--accent);background:var(--surface);border-radius:16px;padding:16px;margin-top:12px;text-align:center;scroll-margin-top:216px}
+.repeat-panel.done{border-color:var(--jade);background:var(--jade-bg)}
+.repeat-panel.skipped{border-color:var(--border)}
+.repeat-title{font-size:19px;font-weight:800;color:var(--accent);margin:0}
+.repeat-panel.done .repeat-title{color:var(--jade)}
+.repeat-panel.skipped .repeat-title{color:var(--dim)}
+.repeat-word{font-size:54px;line-height:1.2;font-weight:700;margin:6px 0 0}
+.repeat-count{font-size:30px;font-weight:800;margin:8px 0 2px}
+.repeat-dots{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:10px}
+.repeat-dots i{width:11px;height:11px;border-radius:999px;border:2px solid var(--dim);opacity:.55}
+.repeat-dots i.on{background:var(--jade);border-color:var(--jade);opacity:1}
+.feedback.repeat-wrong,.feedback.repeat-empty,.feedback.repeat-nodraw{background:var(--surface);border:1px solid var(--accent);color:var(--accent)}
+.feedback.repeat-right,.feedback.repeat-done{background:var(--jade-bg);color:var(--jade)}
+.feedback.repeat-skipped{background:var(--jade-bg);color:var(--text)}
+#write-repeat-draw-btn{width:100%;border-radius:12px;padding:14px;margin-top:8px;font-size:16px}
 .jump-input{width:96px;min-height:44px;border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:0 10px;font-size:16px;text-align:center}
 @media(max-width:480px){.level-grid{grid-template-columns:1fr 1fr}.word-hz{width:72px;font-size:21px}.hear-btn{padding:8px 9px;font-size:13px}.timer-bar{top:196px}h1{font-size:26px}.mode-btn{padding:5px 7px;font-size:13px;gap:4px}.mode-btn .mpy{font-size:10px}nav.modes{gap:2px}.levels{padding:6px 0}.levels .brand{font-size:16px}.level-btn{padding:6px 2px;font-size:13px}}
 </style>
@@ -149,7 +164,7 @@ var MODES=[["home","Home","家","jiā","home"],["words","Words","词","cí","wor
 /* ---- progress: localStorage with in-memory fallback ---- */
 var STORE_KEY="new-hsk-1-to-4-progress-v1";
 var memoryStore=null, storageOK=true;
-function emptyProgress(){return{knownWords:[],completions:[],quizAttempts:[],mockAttempts:[],drafts:{},writeWords:{positions:{},writable:[]}};}
+function emptyProgress(){return{knownWords:[],completions:[],quizAttempts:[],mockAttempts:[],drafts:{},writeWords:{positions:{},writable:[],repeats:{}}};}
 function loadProgress(){
   try{var raw=window.localStorage.getItem(STORE_KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==="object")return Object.assign(emptyProgress(),p);}}
   catch(e){storageOK=false;}
@@ -172,9 +187,10 @@ function markComplete(id){
 }
 function saveDraft(id,text){progress.drafts[id]=text;saveProgress();}
 function writeProgress(){
-  if(!progress.writeWords||typeof progress.writeWords!=="object"||Array.isArray(progress.writeWords))progress.writeWords={positions:{},writable:[]};
+  if(!progress.writeWords||typeof progress.writeWords!=="object"||Array.isArray(progress.writeWords))progress.writeWords={positions:{},writable:[],repeats:{}};
   if(!progress.writeWords.positions||typeof progress.writeWords.positions!=="object"||Array.isArray(progress.writeWords.positions))progress.writeWords.positions={};
   if(!Array.isArray(progress.writeWords.writable))progress.writeWords.writable=[];
+  if(!progress.writeWords.repeats||typeof progress.writeWords.repeats!=="object"||Array.isArray(progress.writeWords.repeats))progress.writeWords.repeats={};
   return progress.writeWords;
 }
 
@@ -644,7 +660,8 @@ var picks={};           /* study question picks, keyed by item id */
 var showText={};        /* transcript / translation toggles */
 var wordsUI={tab:"list",query:"",filter:"all",cumulative:false,shown:50};
 var flash={deck:[],i:0,flipped:false,key:""};
-var writeUI={key:"",revealed:false,trace:false,typed:"",feedbackKind:"",confirmReset:false};
+var WRITE_REPEAT_GOAL=20;
+var writeUI={key:"",revealed:false,trace:false,typed:"",feedbackKind:"",confirmReset:false,repeat:false,repeatCount:0,repeatFinished:false,repeatSkipped:false,confirmSkip:false,lastWrong:"",drawn:false};
 var grammarOpen=null;
 var reorderState={};
 var quiz=null;
@@ -697,7 +714,7 @@ function viewHome(){
   var writePoolNow=writePool(level),writeDoneNow=writeDoneCount(level),writePosNow=writePosition(level,writePoolNow);
   var cards=[
     ["words","词","Words",WORDS.filter(function(w){return w[2]===level;}).length+" new words at HSK "+level+" · 🔊 hear every word · flashcards"],
-    ["writewords","字","Write words","Write all HSK "+level+" words one by one — draw or type · Word "+(writePosNow+1)+"/"+writePoolNow.length+" · "+writeDoneNow+" can write ✓"],
+    ["writewords","字","Write words","Write all HSK "+level+" words one by one — draw or type · wrong = repeat 20× · Word "+(writePosNow+1)+"/"+writePoolNow.length+" · "+writeDoneNow+" can write ✓"],
     ["grammar","法","Grammar",GRAMMAR.filter(function(g){return g.level===level;}).length+" points with examples"],
     ["listening","听","Listening",LISTENING.filter(function(l){return l.level===level;}).length+" recordings with questions"],
     ["reading","读","Reading",READING.filter(function(r){return r.level===level;}).length+" passages with questions"],
@@ -845,6 +862,7 @@ function writeCurrent(){
   return{pool:pool,pos:pos,word:pool[pos]};
 }
 function setWritePosition(pos){
+  if(writeUI.repeat)return; /* locked until 20/20 or Skip repeat */
   stopWordAudio();
   var pool=writePool(ui.level);
   pos=Math.max(0,Math.min(pool.length-1,pos));
@@ -857,13 +875,136 @@ function writeAnswerHTML(word){
   return '<span class="boxes hz" aria-hidden="true">'+Array.from(word[0]).map(function(){return "□";}).join("")+'</span>';
 }
 function writeFeedbackHTML(word){
+  var n=writeUI.repeatCount,goal=WRITE_REPEAT_GOAL;
+  var correct='<span class="hz">'+esc(word[0])+'</span> <span class="small">'+esc(word[1])+' · '+esc(word[3])+'</span>';
   if(writeUI.feedbackKind==="right")
-    return '✓ Correct! 对了'+inlinePy("对了")+'！ <span class="hz">'+esc(word[0])+'</span> <span class="small">'+esc(word[1])+' · '+esc(word[3])+'</span><br><span class="small">Tap “I can write it”, then Next.</span>';
+    return '✓ Correct! 对了'+inlinePy("对了")+'！ '+correct+'<br><span class="small">Tap “I can write it”, then Next.</span>';
   if(writeUI.feedbackKind==="wrong")
-    return '✗ Not yet. Correct word is <span class="hz">'+esc(word[0])+'</span> <span class="small">'+esc(word[1])+' · '+esc(word[3])+'</span><br><span class="small">Look at it, clear the drawing box, and write it again.</span>';
+    return '✗ Wrong. You wrote <span class="hz">'+esc(writeUI.lastWrong)+'</span>. Correct word is '+correct+'<br><span class="small">Now repeat it <strong>20 times correctly</strong> — draw it or type it, every word, HSK 1–4. Next is locked 🔒 until 20/20. Board cleared: write it again.</span>';
+  if(writeUI.feedbackKind==="repeat-wrong")
+    return '✗ Wrong again — that one does not count. You wrote <span class="hz">'+esc(writeUI.lastWrong)+'</span>. Correct word is '+correct+'<br><span class="small">Still Repeat '+(n+1)+' / '+goal+' ('+n+'/'+goal+' correct). Look at the correct word, then write it again.</span>';
+  if(writeUI.feedbackKind==="repeat-right")
+    return '✓ Correct! <strong>'+n+' / '+goal+' done</strong> · '+(goal-n)+' to go. Board cleared — write <span class="hz">'+esc(word[0])+'</span> <span class="small">'+esc(word[1])+' · '+esc(word[3])+'</span> again.';
+  if(writeUI.feedbackKind==="repeat-done")
+    return '🎉 <strong>20 / 20 done!</strong> '+correct+'<br><span class="small">Great work — this word is now marked ✓ you can write it. Next is unlocked: tap Next word →</span>';
+  if(writeUI.feedbackKind==="repeat-empty")
+    return 'Type the word first, then tap Check. Repeat '+(n+1)+' / '+goal+' — empty does not count.';
+  if(writeUI.feedbackKind==="repeat-nodraw")
+    return 'Draw the word in the boxes first, then tap “I drew it correctly — count 1”. Nothing counted yet — still Repeat '+(n+1)+' / '+goal+'.';
+  if(writeUI.feedbackKind==="repeat-skipped")
+    return 'Repeat skipped at '+n+' / '+goal+'. Next is unlocked. Come back to <span class="hz">'+esc(word[0])+'</span> <span class="small">'+esc(word[1])+' · '+esc(word[3])+'</span> and try it again later.';
   if(writeUI.feedbackKind==="empty")
     return 'Type the Chinese word first, then tap Check.';
   return "";
+}
+/* ---- wrong word = repeat it 20 times correctly (every word, HSK 1-4) ---- */
+function repeatPanelClass(){return writeUI.repeatFinished?" done":(writeUI.repeatSkipped&&!writeUI.repeat?" skipped":"");}
+function repeatPanelHTML(word){
+  if(!writeUI.repeat&&!writeUI.repeatFinished&&!writeUI.repeatSkipped)return "";
+  var n=writeUI.repeatCount,goal=WRITE_REPEAT_GOAL,dots="";
+  for(var i=0;i<goal;i++)dots+='<i class="'+(i<n?"on":"")+'"></i>';
+  var title=writeUI.repeat?"✗ Wrong — repeat this word 20 times":writeUI.repeatFinished?"🎉 Repeat finished — 20 / 20!":"Repeat skipped";
+  var countText=writeUI.repeat?("Repeat "+Math.min(n+1,goal)+" / "+goal):(n+" / "+goal+(writeUI.repeatFinished?" done ✓":" done"));
+  var sub=writeUI.repeat?(n+" of "+goal+" correct · "+(goal-n)+" to go · Next is locked 🔒")
+    :writeUI.repeatFinished?"Great work! Next is unlocked — tap Next word →"
+    :"Next is unlocked. Try this word again later.";
+  return '<p class="repeat-title">'+title+'</p>'
+    +'<p class="repeat-word hz">'+esc(word[0])+'</p>'
+    +'<p style="margin:0"><strong class="accent">'+esc(word[1])+'</strong> · '+esc(word[3])+'</p>'
+    +'<p class="repeat-count" aria-live="polite">'+countText+'</p>'
+    +'<p class="small dim" style="margin:0">'+sub+'</p>'
+    +'<div style="margin-top:10px">'+bar(n,goal)+'</div>'
+    +'<div class="repeat-dots" aria-hidden="true">'+dots+'</div>'
+    +(writeUI.repeat
+      ?'<p class="small" style="margin:12px 0 0">Each time: <strong>draw it</strong> in the boxes and tap “I drew it correctly — count 1”, <strong>or type it</strong> and tap Check. One correct writing = 1. Wrong = does not count. Trace can help you copy.</p>'
+       +'<button class="link dim" data-action="write-repeat-skip">'+(writeUI.confirmSkip?"Tap again to skip the repeat — Next will unlock":"Skip repeat (give up for now)")+'</button>'
+      :"");
+}
+function saveWriteRepeat(){
+  var wp=writeProgress(),cur=writeCurrent(),key=ui.level+":"+cur.pos;
+  if(writeUI.repeat)wp.repeats[key]={word:cur.word[0],count:writeUI.repeatCount};
+  else delete wp.repeats[key];
+  saveProgress();
+}
+function clearWriteAttempt(){
+  writeUI.typed="";
+  var input=document.getElementById("write-typed");if(input)input.value="";
+  clearWriteCanvas();
+}
+function startWriteRepeat(){
+  writeUI.repeat=true;writeUI.repeatCount=0;
+  writeUI.repeatFinished=false;writeUI.repeatSkipped=false;writeUI.confirmSkip=false;
+  writeUI.revealed=true;
+  saveWriteRepeat();
+}
+function refreshWriteDone(cur){
+  var doneNow=writeDoneCount(ui.level);
+  var isWritable=writeProgress().writable.indexOf(writeKey(ui.level,cur.word))>=0;
+  var btn=document.getElementById("write-mark-btn");
+  if(btn){btn.classList.toggle("jade",isWritable);btn.textContent=isWritable?"✓ I can write it":"I can write it ✓";btn.setAttribute("aria-pressed",isWritable);}
+  var dt=document.getElementById("write-done-text");if(dt)dt.textContent=doneNow+" / "+cur.pool.length+" done ✓";
+  var db=document.getElementById("write-done-bar");if(db)db.innerHTML=bar(doneNow,cur.pool.length);
+  var lv=document.getElementById("write-level-done-"+ui.level);if(lv)lv.textContent=doneNow+"/"+cur.pool.length+" done";
+  var wl=document.getElementById("write-writable-label");if(wl)wl.innerHTML=isWritable?' · <span class="jade" style="font-weight:700">✓ you can write it</span>':"";
+}
+function updateWriteRepeatUI(){
+  var cur=writeCurrent(),locked=!!writeUI.repeat;
+  var panel=document.getElementById("write-repeat-panel");
+  if(panel){
+    panel.innerHTML=repeatPanelHTML(cur.word);
+    panel.style.display=panel.innerHTML?"block":"none";
+    panel.className="repeat-panel"+repeatPanelClass();
+  }
+  function setDisabled(id,dis){var el=document.getElementById(id);if(el)el.disabled=!!dis;}
+  setDisabled("write-prev-btn",locked||cur.pos===0);
+  var next=document.getElementById("write-next-btn");
+  if(next){
+    next.disabled=locked||cur.pos>=cur.pool.length-1;
+    next.textContent=cur.pos>=cur.pool.length-1?"Last word 🎉":locked?"🔒 Next — repeat first":"Next word →";
+  }
+  setDisabled("write-shuffle-btn",locked);
+  setDisabled("write-jump",locked);
+  setDisabled("write-jump-btn",locked);
+  setDisabled("write-reset-btn",locked);
+  setDisabled("write-show-btn",locked);
+  setDisabled("write-mark-btn",locked);
+  document.querySelectorAll(".write-level").forEach(function(b){b.disabled=locked;});
+  var drawBtn=document.getElementById("write-repeat-draw-btn");
+  if(drawBtn){
+    drawBtn.style.display=locked?"block":"none";
+    drawBtn.textContent="✓ I drew it correctly — count 1 ("+writeUI.repeatCount+"/"+WRITE_REPEAT_GOAL+")";
+  }
+  var note=document.getElementById("write-nav-note");
+  if(note)note.textContent=locked
+    ?"🔒 Previous, Next, Shuffle and Go are locked until you repeat this word 20/20 — or tap Skip repeat in the red box above."
+    :"Shuffle jumps to a random word. Previous and Next move one by one in list order.";
+}
+function countWriteRepeat(){
+  if(!writeUI.repeat)return;
+  writeUI.repeatCount=Math.min(WRITE_REPEAT_GOAL,writeUI.repeatCount+1);
+  writeUI.confirmSkip=false;
+  clearWriteAttempt();
+  if(writeUI.repeatCount>=WRITE_REPEAT_GOAL){
+    writeUI.repeat=false;writeUI.repeatFinished=true;writeUI.feedbackKind="repeat-done";
+    var cur=writeCurrent(),wp=writeProgress(),mk=writeKey(ui.level,cur.word);
+    if(wp.writable.indexOf(mk)<0)wp.writable.push(mk);
+    saveWriteRepeat();
+    refreshWriteDone(cur);
+  }else{
+    writeUI.feedbackKind="repeat-right";
+    saveWriteRepeat();
+  }
+  updateWriteFeedback();
+  updateWriteRepeatUI();
+}
+function skipWriteRepeat(){
+  if(!writeUI.repeat)return;
+  if(!writeUI.confirmSkip){writeUI.confirmSkip=true;updateWriteRepeatUI();return;}
+  writeUI.repeat=false;writeUI.repeatSkipped=true;writeUI.confirmSkip=false;
+  writeUI.feedbackKind="repeat-skipped";
+  saveWriteRepeat();
+  updateWriteFeedback();
+  updateWriteRepeatUI();
 }
 function updateWriteAnswer(){
   var cur=writeCurrent(),el=document.getElementById("write-answer"),btn=document.getElementById("write-show-btn");
@@ -884,28 +1025,64 @@ function checkWriteTyped(){
   var cur=writeCurrent(),input=document.getElementById("write-typed");
   var typed=(input?input.value:writeUI.typed).replace(/\s/g,"");
   writeUI.typed=input?input.value:writeUI.typed;
-  if(!typed){writeUI.feedbackKind="empty";}
-  else{
-    writeUI.feedbackKind=typed===cur.word[0]?"right":"wrong";
-    writeUI.revealed=true;
-    updateWriteAnswer();
+  if(!typed){
+    writeUI.feedbackKind=writeUI.repeat?"repeat-empty":"empty";
+    updateWriteFeedback();
+    return;
   }
+  writeUI.revealed=true;
+  updateWriteAnswer();
+  if(typed===cur.word[0]){
+    if(writeUI.repeat){
+      countWriteRepeat();
+      var again=document.getElementById("write-typed");
+      if(again&&writeUI.repeat)again.focus();
+      return;
+    }
+    writeUI.feedbackKind="right";
+    updateWriteFeedback();
+    return;
+  }
+  /* Wrong — every character/word, every HSK level: repeat it 20 times. */
+  writeUI.lastWrong=typed;
+  var starting=!writeUI.repeat;
+  if(starting)startWriteRepeat();else writeUI.confirmSkip=false;
+  writeUI.feedbackKind=starting?"wrong":"repeat-wrong";
+  clearWriteAttempt();
   updateWriteFeedback();
+  updateWriteRepeatUI();
+  if(starting){
+    var panel=document.getElementById("write-repeat-panel");
+    if(panel&&panel.scrollIntoView)panel.scrollIntoView({behavior:"smooth",block:"start"});
+  }else{
+    var retry=document.getElementById("write-typed");
+    if(retry)retry.focus();
+  }
 }
 function viewWriteWords(){
   var cur=writeCurrent(),pool=cur.pool,pos=cur.pos,word=cur.word;
   var key=ui.level+":"+pos;
-  if(writeUI.key!==key)writeUI={key:key,revealed:false,trace:false,typed:"",feedbackKind:"",confirmReset:false};
+  if(writeUI.key!==key){
+    writeUI={key:key,revealed:false,trace:false,typed:"",feedbackKind:"",confirmReset:false,repeat:false,repeatCount:0,repeatFinished:false,repeatSkipped:false,confirmSkip:false,lastWrong:"",drawn:false};
+    var savedRepeat=writeProgress().repeats[key];
+    if(savedRepeat&&savedRepeat.word===word[0]){
+      var savedCount=parseInt(savedRepeat.count,10);
+      if(!isNaN(savedCount)&&savedCount>=0&&savedCount<WRITE_REPEAT_GOAL){
+        writeUI.repeat=true;writeUI.repeatCount=savedCount;writeUI.revealed=true;
+      }
+    }
+  }
+  var repeatLocked=writeUI.repeat;
   var cells=Array.from(word[0]).length;
   var done=writeDoneCount(ui.level);
   var isWritable=writeProgress().writable.indexOf(writeKey(ui.level,word))>=0;
   var syllabus=LEVELS[ui.level-1].words;
   var html='<div style="padding:20px 0"><h2 class="page hz">写字 · Write words one by one</h2>'+helpHTML("写字")
-    +'<p class="small dim">Write the whole HSK word list, one word at a time. Your place and your ✓ words save on this phone/browser — stop any time and come back to the same word.</p>'
+    +'<p class="small dim">Write the whole HSK word list, one word at a time. <strong>Write any word wrong and you repeat that word 20 times correctly before Next unlocks</strong> — all characters, every HSK level 1–4. Your place, your ✓ words and your repeat count save on this phone/browser — stop any time and come back to the same word.</p>'
     +'<div class="write-levels" role="group" aria-label="Choose HSK level to write">'
     +LEVELS.map(function(l){
         var lvPool=writePool(l.level),lvDone=writeDoneCount(l.level);
-        return '<button class="write-level'+(ui.level===l.level?" on":"")+'" data-action="write-level" data-level="'+l.level+'" aria-pressed="'+(ui.level===l.level)+'">HSK '+l.level
+        return '<button class="write-level'+(ui.level===l.level?" on":"")+'" data-action="write-level" data-level="'+l.level+'" aria-pressed="'+(ui.level===l.level)+'"'+(repeatLocked?" disabled":"")+'>HSK '+l.level
           +'<small id="write-level-done-'+l.level+'">'+lvDone+'/'+lvPool.length+' done</small></button>';
       }).join("")
     +'</div>'
@@ -928,6 +1105,7 @@ function viewWriteWords(){
     +'<div class="write-answer" id="write-answer" aria-live="polite">'+writeAnswerHTML(word)+'</div>'
     +'<p class="xs dim" id="write-answer-hint" style="margin:0">'+(writeUI.revealed?"Compare it with your writing.":"The hanzi is hidden until you tap Show answer or Check.")+'</p>'
     +'</section>'
+    +'<section class="repeat-panel'+repeatPanelClass()+'" id="write-repeat-panel" aria-label="Repeat this word 20 times" style="display:'+(repeatPanelHTML(word)?"block":"none")+'">'+repeatPanelHTML(word)+'</section>'
     +'<section class="card" style="margin-top:12px" aria-label="Draw the word">'
     +'<h3 style="margin:0">2. Draw it with your finger ✍️</h3>'
     +'<p class="small dim" style="margin:4px 0 0">Draw in the boxes. Tap <strong>Trace</strong> to see the word faintly and copy it, then hide Trace and try alone.</p>'
@@ -940,9 +1118,11 @@ function viewWriteWords(){
     +'<div class="write-actions">'
     +'<button class="btn" id="write-trace-btn" data-action="write-trace" aria-pressed="'+writeUI.trace+'">'+(writeUI.trace?"Hide trace":"Trace: show word")+'</button>'
     +'<button class="btn" data-action="write-clear">Clear drawing</button>'
-    +'<button class="btn" id="write-show-btn" data-action="write-show">'+(writeUI.revealed?"Hide answer":"Show answer")+'</button>'
-    +'<button class="btn'+(isWritable?" jade":"")+'" id="write-mark-btn" data-action="write-mark" aria-pressed="'+isWritable+'">'+(isWritable?"✓ I can write it":"I can write it ✓")+'</button>'
-    +'</div></section>'
+    +'<button class="btn" id="write-show-btn" data-action="write-show"'+(repeatLocked?" disabled":"")+'>'+(writeUI.revealed?"Hide answer":"Show answer")+'</button>'
+    +'<button class="btn'+(isWritable?" jade":"")+'" id="write-mark-btn" data-action="write-mark" aria-pressed="'+isWritable+'"'+(repeatLocked?" disabled":"")+'>'+(isWritable?"✓ I can write it":"I can write it ✓")+'</button>'
+    +'</div>'
+    +'<button class="btn jade" id="write-repeat-draw-btn" data-action="write-repeat-draw" style="display:'+(repeatLocked?"block":"none")+'">✓ I drew it correctly — count 1 ('+writeUI.repeatCount+'/'+WRITE_REPEAT_GOAL+')</button>'
+    +'</section>'
     +'<section class="card" style="margin-top:12px" aria-label="Type the word">'
     +'<h3 style="margin:0">3. Or type it ⌨️</h3>'
     +'<label class="small dim" for="write-typed">Type the hanzi, then tap Check.</label>'
@@ -951,16 +1131,16 @@ function viewWriteWords(){
     +'<div class="feedback '+writeUI.feedbackKind+'" id="write-feedback" role="status" aria-live="polite" style="display:'+(writeUI.feedbackKind?"block":"none")+'">'+writeFeedbackHTML(word)+'</div>'
     +'</section>'
     +'<nav class="write-nav" aria-label="Move through the word list">'
-    +'<button class="btn" data-action="write-prev" '+(pos===0?"disabled":"")+'>← Previous</button>'
-    +'<button class="btn primary" data-action="write-next" '+(pos>=pool.length-1?"disabled":"")+'>'+(pos>=pool.length-1?"Last word 🎉":"Next word →")+'</button>'
-    +'<button class="btn" data-action="write-shuffle">Shuffle 🔀</button>'
+    +'<button class="btn" id="write-prev-btn" data-action="write-prev" '+((pos===0||repeatLocked)?"disabled":"")+'>← Previous</button>'
+    +'<button class="btn primary" id="write-next-btn" data-action="write-next" '+((pos>=pool.length-1||repeatLocked)?"disabled":"")+'>'+(pos>=pool.length-1?"Last word 🎉":repeatLocked?"🔒 Next — repeat first":"Next word →")+'</button>'
+    +'<button class="btn" id="write-shuffle-btn" data-action="write-shuffle" '+(repeatLocked?"disabled":"")+'>Shuffle 🔀</button>'
     +'</nav>'
-    +'<p class="xs dim" style="text-align:center">Shuffle jumps to a random word. Previous and Next move one by one in list order.</p>'
+    +'<p class="xs dim" id="write-nav-note" style="text-align:center">'+(repeatLocked?"🔒 Previous, Next, Shuffle and Go are locked until you repeat this word 20/20 — or tap Skip repeat in the red box above.":"Shuffle jumps to a random word. Previous and Next move one by one in list order.")+'</p>'
     +'<div class="row" style="justify-content:center;margin-top:8px">'
     +'<label class="small dim" for="write-jump">Go to word</label>'
-    +'<input class="jump-input" id="write-jump" type="number" inputmode="numeric" min="1" max="'+pool.length+'" placeholder="1–'+pool.length+'">'
-    +'<button class="btn" data-action="write-jump">Go</button></div>'
-    +'<button class="link dim" id="write-reset-btn" style="width:100%;margin-top:16px" data-action="write-reset">Reset HSK '+ui.level+' writing progress</button>'
+    +'<input class="jump-input" id="write-jump" type="number" inputmode="numeric" min="1" max="'+pool.length+'" placeholder="1–'+pool.length+'"'+(repeatLocked?" disabled":"")+'>'
+    +'<button class="btn" id="write-jump-btn" data-action="write-jump"'+(repeatLocked?" disabled":"")+'>Go</button></div>'
+    +'<button class="link dim" id="write-reset-btn" style="width:100%;margin-top:16px" data-action="write-reset"'+(repeatLocked?" disabled":"")+'>Reset HSK '+ui.level+' writing progress</button>'
     +'</div>';
   return html;
 }
@@ -968,6 +1148,7 @@ var writeCanvasWidth=0;
 function setupWriteCanvas(){
   var c=document.getElementById("write-canvas");
   if(!c||!c.getContext)return;
+  writeUI.drawn=false;
   var rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
   writeCanvasWidth=rect.width;
   c.width=Math.max(1,Math.round(rect.width*dpr));
@@ -981,6 +1162,7 @@ function setupWriteCanvas(){
   function lineWidth(){var r=c.getBoundingClientRect();var cells=Math.max(1,Array.from(writeCurrent().word[0]).length);return Math.max(3.5,Math.min(7,(r.width/cells)*0.038));}
   c.addEventListener("pointerdown",function(e){
     e.preventDefault();
+    writeUI.drawn=true;
     try{c.setPointerCapture(e.pointerId);}catch(err){}
     drawing=true;last=point(e);
     ctx.fillStyle=ink();ctx.beginPath();ctx.arc(last.x,last.y,lineWidth()/2,0,Math.PI*2);ctx.fill();
@@ -998,6 +1180,7 @@ function setupWriteCanvas(){
   c.addEventListener("pointercancel",stop);
 }
 function clearWriteCanvas(){
+  writeUI.drawn=false;
   var c=document.getElementById("write-canvas");
   if(!c||!c.getContext)return;
   var ctx=c.getContext("2d"),rect=c.getBoundingClientRect();
@@ -1405,6 +1588,7 @@ document.addEventListener("click",function(e){
   }
   else if(a==="flash-reshuffle"){stopWordAudio();flash.deck=shuffle(wordsPool());flash.i=0;flash.flipped=false;render();}
   else if(a==="write-level"){
+    if(writeUI.repeat)return;
     var wl=+btn.getAttribute("data-level");
     if(wl!==ui.level){stopAudio();stopWordAudio();ui.level=wl;quiz=null;mock.phase="intro";clearInterval(mock.timer);grammarOpen=null;wordsUI.shown=50;render();window.scrollTo(0,0);}
   }
@@ -1422,6 +1606,7 @@ document.addEventListener("click",function(e){
     else if(jumpInput)jumpInput.focus();
   }
   else if(a==="write-show"){
+    if(writeUI.repeat)return;
     writeUI.revealed=!writeUI.revealed;
     if(!writeUI.revealed){writeUI.feedbackKind="";updateWriteFeedback();}
     updateWriteAnswer();
@@ -1436,19 +1621,19 @@ document.addEventListener("click",function(e){
   else if(a==="write-clear"){clearWriteCanvas();}
   else if(a==="write-check"){checkWriteTyped();}
   else if(a==="write-mark"){
+    if(writeUI.repeat)return;
     var curM=writeCurrent(),wp=writeProgress(),mk=writeKey(ui.level,curM.word);
     var idx=wp.writable.indexOf(mk),nowWritable=idx<0;
     if(nowWritable)wp.writable.push(mk);else wp.writable.splice(idx,1);
     saveProgress();
-    btn.classList.toggle("jade",nowWritable);
-    btn.textContent=nowWritable?"✓ I can write it":"I can write it ✓";
-    btn.setAttribute("aria-pressed",nowWritable);
-    var doneNow=writeDoneCount(ui.level);
-    var dt=document.getElementById("write-done-text");if(dt)dt.textContent=doneNow+" / "+curM.pool.length+" done ✓";
-    var db=document.getElementById("write-done-bar");if(db)db.innerHTML=bar(doneNow,curM.pool.length);
-    var lv=document.getElementById("write-level-done-"+ui.level);if(lv)lv.textContent=doneNow+"/"+curM.pool.length+" done";
-    var wl2=document.getElementById("write-writable-label");if(wl2)wl2.innerHTML=nowWritable?' · <span class="jade" style="font-weight:700">✓ you can write it</span>':"";
+    refreshWriteDone(curM);
   }
+  else if(a==="write-repeat-draw"){
+    if(!writeUI.repeat)return;
+    if(!writeUI.drawn){writeUI.feedbackKind="repeat-nodraw";updateWriteFeedback();return;}
+    countWriteRepeat();
+  }
+  else if(a==="write-repeat-skip"){skipWriteRepeat();}
   else if(a==="write-reset"){
     if(!writeUI.confirmReset){
       writeUI.confirmReset=true;
@@ -1457,6 +1642,7 @@ document.addEventListener("click",function(e){
     }else{
       var wpR=writeProgress(),prefix=ui.level+":";
       wpR.writable=wpR.writable.filter(function(k){return String(k).indexOf(prefix)!==0;});
+      Object.keys(wpR.repeats).forEach(function(k){if(k.indexOf(prefix)===0)delete wpR.repeats[k];});
       wpR.positions[ui.level]=0;
       saveProgress();
       writeUI.key="";
