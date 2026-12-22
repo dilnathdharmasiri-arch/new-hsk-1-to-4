@@ -73,6 +73,16 @@ h2.page{font-size:24px;margin:0}
 .transcript{background:var(--jade-bg);border-radius:12px;padding:12px;margin-top:8px}
 .link{color:var(--accent);font-weight:600;text-decoration:underline;padding:8px 0;font-size:14px}
 .gloss{display:inline-block;background:var(--jade-bg);border-radius:999px;padding:4px 10px;font-size:12px;margin:0 6px 6px 0}
+.help{margin-top:4px;font-weight:400}
+.help .py{display:block;color:var(--accent);font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.help .en{display:block;color:var(--dim);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.opt .help .py{font-size:13px}
+.chip{text-align:center;line-height:1.35}
+.chip .help .py,.chip .help .en{font-size:12px;text-align:center}
+.mode-btn .mpy{font-size:11px;opacity:.75}
+.brand .mpy{font-size:11px;font-weight:600;color:var(--dim)}
+.help-toggle{border:1px solid var(--jade);color:var(--jade);font-weight:700}
+.help-toggle.on{background:var(--jade);color:#fff}
 textarea{width:100%;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:12px;font-size:18px;line-height:1.6;margin-top:4px}
 .chip{border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:10px 14px;font-size:18px;font-weight:600}
 .chip:disabled{opacity:.3}
@@ -81,7 +91,7 @@ textarea{width:100%;border:1px solid var(--border);background:var(--bg);border-r
 .paper-btn.on{border-color:var(--accent);background:var(--jade-bg)}
 .paper-num{display:flex;align-items:center;justify-content:center;width:36px;height:36px;flex-shrink:0;border-radius:10px;font-weight:700;color:#fff;background:var(--dim)}
 .paper-btn.on .paper-num{background:var(--accent)}
-.timer-bar{position:sticky;top:118px;z-index:10;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 16px}
+.timer-bar{position:sticky;top:154px;z-index:10;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 16px}
 .mono{font-family:ui-monospace,monospace;font-size:18px;font-weight:700}
 .play-btn{display:inline-flex;align-items:center;gap:8px;background:var(--jade);color:#fff;border-radius:999px;padding:10px 18px;font-weight:600;margin-top:12px}
 details.card summary{cursor:pointer;font-weight:700;min-height:36px}
@@ -114,16 +124,16 @@ a{color:inherit}
 .feedback.empty{background:var(--jade-bg);color:var(--text)}
 .feedback .hz{font-size:30px;color:var(--text);vertical-align:-4px}
 .jump-input{width:96px;min-height:44px;border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:0 10px;font-size:16px;text-align:center}
-@media(max-width:480px){.level-grid{grid-template-columns:1fr 1fr}.word-hz{width:72px;font-size:21px}.hear-btn{padding:8px 9px;font-size:13px}.timer-bar{top:150px}h1{font-size:26px}}
+@media(max-width:480px){.level-grid{grid-template-columns:1fr 1fr}.word-hz{width:72px;font-size:21px}.hear-btn{padding:8px 9px;font-size:13px}.timer-bar{top:196px}h1{font-size:26px}.mode-btn{padding:5px 7px;font-size:13px;gap:4px}.mode-btn .mpy{font-size:10px}nav.modes{gap:2px}.levels{padding:6px 0}.levels .brand{font-size:16px}.level-btn{padding:6px 2px;font-size:13px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <div class="levels" role="tablist" aria-label="HSK level"><span class="brand hz">新HSK</span><span id="level-tabs" style="display:contents"></span></div>
+  <div class="levels" role="tablist" aria-label="HSK level"><span class="brand hz" id="brand">新HSK</span><span id="level-tabs" style="display:contents"></span></div>
   <nav class="modes" id="mode-nav" aria-label="Study mode"></nav>
 </div></header>
-<main class="wrap" id="app"><p class="dim" style="padding:32px 0">Loading… 加载中</p></main>
-<noscript><p style="padding:16px">This site needs JavaScript. 这个网站需要 JavaScript。</p></noscript>
+<main class="wrap" id="app"><p class="dim" style="padding:32px 0">Loading… 加载中 jiāzài zhōng</p></main>
+<noscript><p style="padding:16px">This site needs JavaScript. 这个网站需要 JavaScript。Zhège wǎngzhàn xūyào JavaScript.</p></noscript>
 <audio id="audio-player" preload="none"></audio>
 <audio id="word-player" preload="none"></audio>
 <script>
@@ -134,7 +144,7 @@ var WORDS=DATA.WORDS, LEVELS=DATA.LEVELS, GRAMMAR=DATA.GRAMMAR, LISTENING=DATA.L
     MOCK_PAPERS=DATA.MOCK_PAPERS, GRAMMAR_PAIRS=DATA.GRAMMAR_PAIRS;
 var PAPERS_PER_LEVEL=5, TOTAL_PAPERS=MOCK_PAPERS.length;
 var MOCK_MINUTES={1:20,2:25,3:30,4:40};
-var MODES=[["home","Home","家"],["words","Words","词"],["writewords","Write words","字"],["grammar","Grammar","法"],["listening","Listening","听"],["reading","Reading","读"],["writing","Writing","写"],["quiz","Quiz","测"],["mock","Mock papers","考"]];
+var MODES=[["home","Home","家","jiā","home"],["words","Words","词","cí","word"],["writewords","Write words","字","zì","character"],["grammar","Grammar","法","fǎ","grammar"],["listening","Listening","听","tīng","listen"],["reading","Reading","读","dú","read"],["writing","Writing","写","xiě","write"],["quiz","Quiz","测","cè","test"],["mock","Mock papers","考","kǎo","exam"]];
 
 /* ---- progress: localStorage with in-memory fallback ---- */
 var STORE_KEY="new-hsk-1-to-4-progress-v1";
@@ -176,6 +186,131 @@ function shuffledQuestion(q){
   return{q:q.q,options:idx.map(function(i){return q.options[i];}),answer:idx.indexOf(q.answer),why:q.why};
 }
 function bar(v,t){var pct=t?Math.min(100,Math.round(v/t*100)):0;return '<div class="bar" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i></div>';}
+
+/* ---- pinyin + English help everywhere ----
+   Every Chinese word/sentence on the site can show tone-marked pinyin and
+   English meaning underneath. Sentences are glossed word by word from the
+   site's own 1,980-word list (longest match), plus EXTRA_GLOSS for names,
+   places and UI words that are not in the HSK list. Fluent translations
+   already in the data (listening/reading/writing) are shown as well.
+   The header toggle turns this help off for real-exam practice. */
+var EXTRA_GLOSS={
+"小明":["Xiǎomíng","Xiaoming (name)"],"小丽":["Xiǎolì","Xiaoli (name)"],
+"小红":["Xiǎohóng","Xiaohong (name)"],"小王":["Xiǎowáng","Xiao Wang (name)"],
+"王老师":["Wáng lǎoshī","Teacher Wang"],"王":["Wáng","Wang (surname)"],
+"李":["Lǐ","Li (surname)"],"北京":["Běijīng","Beijing"],"西安":["Xī'ān","Xi'an"],
+"长城":["Chángchéng","the Great Wall"],"兵马俑":["bīngmǎyǒng","Terracotta Warriors"],
+"北京烤鸭":["Běijīng kǎoyā","Beijing roast duck"],"烤鸭":["kǎoyā","roast duck"],
+"中国人":["Zhōngguó rén","Chinese person"],"英文":["Yīngwén","English language"],
+"文":["wén","language / writing"],"儿":["r","(r-suffix)"],"没":["méi","not / have not"],
+"没有":["méi yǒu","do not have / there is not"],"钟":["zhōng","clock"],
+"青菜":["qīngcài","green vegetables"],"青":["qīng","green / blue"],
+"塑料袋":["sùliàodài","plastic bag"],"袋":["dài","bag"],"围巾":["wéijīn","scarf"],
+"围":["wéi","to surround"],"巾":["jīn","cloth"],"湖":["hú","lake"],
+"湖边":["húbiān","lakeside"],"写作":["xiězuò","writing"],"作":["zuò","to do / make"],
+"书架":["shūjià","bookshelf"],"架":["jià","shelf / frame"],"随时":["suíshí","at any time"],
+"合理":["hélǐ","reasonable"],"理":["lǐ","reason"],"陪伴":["péibàn","to keep company"],
+"伴":["bàn","companion"],"画展":["huàzhǎn","art exhibition"],"展":["zhǎn","exhibition"],
+"充实":["chōngshí","fulfilling"],"充":["chōng","full"],"实":["shí","real"],
+"红叶":["hóngyè","red leaves"],"叶":["yè","leaf"],"温暖":["wēnnuǎn","warm"],
+"温":["wēn","warm"],"暖":["nuǎn","warm"],"意":["yì","meaning"],
+"这段话":["zhè duàn huà","this passage"],"话":["huà","words / speech"],
+"堵车":["dǔchē","traffic jam"],"堵":["dǔ","blocked"],"现代":["xiàndài","modern"],
+"现":["xiàn","now"],"代":["dài","era"],"录音":["lùyīn","recording"],
+"录":["lù","to record"],"音":["yīn","sound"],"忙碌":["mánglù","busy"],
+"碌":["lù","busy"],"节奏":["jiézòu","rhythm"],"奏":["zòu","to play music"],
+"远方":["yuǎnfāng","far away"],"方":["fāng","direction"],"一套":["yí tào","a set"],
+"套":["tào","set"],"被偷":["bèi tōu","was stolen"],"偷":["tōu","to steal"],
+"幸运":["xìngyùn","lucky"],"运":["yùn","luck"],"收获":["shōuhuò","gain / harvest"],
+"获":["huò","to obtain"],"意义":["yìyì","meaning"],"义":["yì","meaning"],
+"工具":["gōngjù","tool"],"具":["jù","tool"],"喜":["xǐ","to like"],
+"成":["chéng","to become"],"安":["ān","peaceful"],"明":["míng","bright"],
+"丽":["lì","beautiful"],"红":["hóng","red"],"英":["yīng","English"],
+"京":["jīng","capital"],"兵":["bīng","soldier"],"俑":["yǒng","figurine"],
+"随":["suí","to follow"],"合":["hé","to join"],
+"生词":["shēngcí","new words"],"写字":["xiězì","write characters"],
+"书写":["shūxiě","writing"],"小测验":["xiǎo cèyàn","quiz"],
+"模拟考试":["mónǐ kǎoshì","mock exam"],"测":["cè","test"],
+"学中文":["xué Zhōngwén","learn Chinese"],"一步一步来":["yí bù yí bù lái","step by step"],
+"加油":["jiāyóu","keep going"],"对了":["duì le","correct"],"不对":["bú duì","not correct"],
+"全部答对了":["quánbù dá duì le","all correct"],"太棒了":["tài bàng le","excellent"],
+"通过了":["tōngguò le","passed"],"你真棒":["nǐ zhēn bàng","you are great"],
+"听力":["tīnglì","listening"],"阅读":["yuèdú","reading"],"播放":["bōfàng","play"],
+"考试":["kǎoshì","exam"],"四级":["sì jí","level 4"],"词语":["cíyǔ","words"],
+"交卷":["jiāojuàn","hand in the paper"],"再做一次":["zài zuò yí cì","do it again"],
+"没有写":["méiyǒu xiě","nothing written"],
+"在这里写汉字":["zài zhèlǐ xiě hànzì","write Chinese characters here"],
+"在这里写中文":["zài zhèlǐ xiě Zhōngwén","write Chinese here"],
+"加载中":["jiāzài zhōng","loading"],
+"哪":["nǎ","which"],"短文":["duǎnwén","short essay"],"叫":["jiào","to be called"],
+"超":["chāo","super"],"级":["jí","level"],"初":["chū","beginning"],"春":["chūn","spring"],
+"夏":["xià","summer"],"秋":["qiū","autumn"],"机":["jī","machine"],"招":["zhāo","to recruit"],
+"统":["tǒng","system"],"古":["gǔ","ancient"],"亚":["yà","Asia"],"院":["yuàn","institute"],"一":["yī","one"]
+};
+var GLOSS={};
+WORDS.forEach(function(w){if(!GLOSS[w[0]])GLOSS[w[0]]=[w[1],w[3]];});
+Object.keys(EXTRA_GLOSS).forEach(function(k){GLOSS[k]=EXTRA_GLOSS[k];});
+function shortEn(m){
+  m=String(m||"");
+  if(/^classifier\b/i.test(m))return "classifier";
+  var only=m.match(/^\(([^)]*)\)$/);
+  if(only)m=only[1];
+  else m=m.replace(/\([^)]*\)/g," ").replace(/\s+/g," ").trim();
+  m=m.split(";")[0].split(",")[0].trim();
+  if(m.length>42)m=m.slice(0,42).trim()+"…";
+  return m;
+}
+function glossOf(text){
+  text=String(text==null?"":text);
+  if(!/[㐀-鿿]/.test(text))return null;
+  var py=[],en=[],i=0;
+  while(i<text.length){
+    var ch=text[i];
+    if(/[㐀-鿿]/.test(ch)){
+      var found=null;
+      for(var L=Math.min(6,text.length-i);L>=1;L--){
+        var sub=text.substr(i,L);
+        if(GLOSS[sub]){found=sub;break;}
+      }
+      if(found){py.push(GLOSS[found][0]);en.push(shortEn(GLOSS[found][1]));i+=found.length;}
+      else{py.push(ch);en.push(ch);i++;}
+    }else if(/[0-9]/.test(ch)){
+      var num=text.slice(i).match(/^[0-9]+/)[0];
+      py.push(num);en.push(num);i+=num.length;
+    }else{
+      if("。？！；".indexOf(ch)>=0){
+        if(py.length)py[py.length-1]+=(ch==="。"?".":ch==="？"?"?":ch==="！"?"!":";");
+        if(en.length&&en[en.length-1]!=="/")en.push("/");
+      }else if("，、：".indexOf(ch)>=0){
+        if(py.length)py[py.length-1]+=",";
+      }
+      i++;
+    }
+  }
+  while(en.length&&en[en.length-1]==="/")en.pop();
+  var pyStr=py.join(" ");
+  pyStr=pyStr.charAt(0).toUpperCase()+pyStr.slice(1);
+  return{py:pyStr,en:en.join(" · ").replace(/ · \/ · /g," / ")};
+}
+function helpHTML(text){
+  if(!ui.help)return "";
+  var g=glossOf(text);
+  if(!g)return "";
+  return '<span class="help" style="display:block"><span class="py">'+esc(g.py)+'</span><span class="en">'+esc(g.en)+'</span></span>';
+}
+function pyHTML(text){
+  if(!ui.help)return "";
+  var g=glossOf(text);
+  return g?'<span class="help" style="display:block"><span class="py">'+esc(g.py)+'</span></span>':"";
+}
+function pyText(text){var g=glossOf(text);return g?g.py:"";}
+function pyEnText(text){var g=glossOf(text);return g?g.py+" · "+g.en:"";}
+function inlinePy(text){
+  return ui.help?' <span class="small accent">('+esc(pyText(text))+')</span>':"";
+}
+function inlinePyEn(text){
+  return ui.help?' <span class="small accent">('+esc(pyEnText(text))+')</span>':"";
+}
 function makeWordQuestion(word,pool,type){
   function pick(get){var opts=new Set([get(word)]),g=0;while(opts.size<4&&g++<200){var c=pool[Math.floor(Math.random()*pool.length)];if(c)opts.add(get(c));}return shuffle(Array.from(opts));}
   var options;
@@ -296,8 +431,8 @@ if(audioPlayer){
    Mandarin recordings embedded in this file. 1,873 unique pronunciations
    (words that sound the same share one recording) are packed into MP3
    sprites (24 kbps mono); WORD_AUDIO_MAP[i] = [sprite, startMs, endMs] for
-   WORDS[i]. Tapping Hear plays the word twice: once as recorded, then once
-   slower (preservesPitch) so the tone is easy to hear. No device speech
+   WORDS[i]. Tapping Hear plays the word once only, slowly as recorded,
+   so the tone is easy to hear; tap again to hear it again. No device speech
    synthesis (silent or wrong tones on some phones) and no network fetch, so
    the single file plays standalone. preload="none" keeps sprites unloaded
    until a Hear button is tapped. ---- */
@@ -326,7 +461,7 @@ function hearButtonHTML(word,cls){
   return '<button class="hear-btn'+(cls?" "+cls:"")+'" data-action="hear" data-hear="'+idx+'" data-hear-text="🔊 Hear" data-hear-label="'+esc(word[0])+" "+esc(word[1])+'" aria-label="Hear '+esc(word[0])+" "+esc(word[1])+'" aria-pressed="false">🔊 Hear</button>';
 }
 var wordPlayer=document.getElementById("word-player");
-var wordPlaying=-1,wordLoading=-1,wordSprite=-1,wordEnd=0,wordStart=0,wordTimer=null,wordToken=0,wordSeeked=false,wordPass=1,wordBetween=false;
+var wordPlaying=-1,wordLoading=-1,wordSprite=-1,wordEnd=0,wordStart=0,wordTimer=null,wordToken=0,wordSeeked=false;
 function refreshWordButtons(){
   document.querySelectorAll("[data-hear]").forEach(function(b){
     var i=+b.getAttribute("data-hear"),on=i===wordPlaying,load=i===wordLoading;
@@ -340,27 +475,13 @@ function stopWordAudio(){
   wordToken++;
   if(wordTimer){clearTimeout(wordTimer);wordTimer=null;}
   if(wordPlayer){wordPlayer.pause();try{wordPlayer.playbackRate=1;}catch(e){}}
-  wordPlaying=-1;wordLoading=-1;wordPass=1;wordBetween=false;
+  wordPlaying=-1;wordLoading=-1;
   refreshWordButtons();
 }
 function finishWordPass(){
-  if(wordBetween)return;
-  if(wordPass===1&&wordPlaying>=0){
-    wordPass=2;wordBetween=true;
-    var idx=wordPlaying,token=wordToken;
-    wordPlayer.pause();
-    if(wordTimer)clearTimeout(wordTimer);
-    wordTimer=setTimeout(function(){
-      if(token!==wordToken||wordPlaying!==idx)return;
-      wordBetween=false;
-      try{wordPlayer.currentTime=wordStart;wordPlayer.playbackRate=0.85;wordPlayer.preservesPitch=true;}catch(e){}
-      wordSeeked=true;
-      var p=wordPlayer.play();
-      if(p&&p.catch)p.catch(function(){if(token===wordToken)stopWordAudio();});
-      var remain=Math.max(0.05,(wordEnd-wordStart)/0.85);
-      wordTimer=setTimeout(stopWordAudio,(remain+0.25)*1000);
-    },380);
-  }else stopWordAudio();
+  /* One tap = the word read once. No automatic repeat: tap Hear again
+     if you want to hear the word another time. */
+  stopWordAudio();
 }
 function playWord(idx){
   var seg=WORD_AUDIO_MAP[idx];
@@ -369,7 +490,7 @@ function playWord(idx){
   stopAudio();refreshPlayButtons();
   stopWordAudio();
   var token=++wordToken;
-  wordLoading=idx;wordStart=seg[1]/1000;wordEnd=seg[2]/1000;wordSeeked=false;wordPass=1;wordBetween=false;
+  wordLoading=idx;wordStart=seg[1]/1000;wordEnd=seg[2]/1000;wordSeeked=false;
   try{wordPlayer.playbackRate=1;wordPlayer.preservesPitch=true;}catch(e){}
   refreshWordButtons();
   if(wordSprite!==seg[0]){
@@ -413,13 +534,13 @@ function audioNote(msg){
 function refreshPlayButtons(){
   document.querySelectorAll("[data-play]").forEach(function(b){
     var id=b.getAttribute("data-play");
-    b.innerHTML=id===playingId?"⏹ Stop 停止":id===loadingId?"⏳ Loading…":"▶ Play 播放";
+    b.innerHTML=id===playingId?"⏹ Stop 停止"+(ui.help?" tíngzhǐ":""):id===loadingId?"⏳ Loading… 加载中"+(ui.help?" jiāzài zhōng":""):"▶ Play 播放"+(ui.help?" bōfàng":"");
     b.setAttribute("aria-label",(id===playingId?"Stop":"Play")+" recording");
   });
 }
 
 /* ---- app state ---- */
-var ui={level:4,mode:"home"};
+var ui={level:4,mode:"home",help:true};
 var picks={};           /* study question picks, keyed by item id */
 var showText={};        /* transcript / translation toggles */
 var wordsUI={tab:"list",query:"",filter:"all",cumulative:false,shown:50};
@@ -436,9 +557,12 @@ function renderHeader(){
   document.getElementById("level-tabs").innerHTML=LEVELS.map(function(l){
     return '<button class="level-btn'+(ui.level===l.level?" on":"")+'" role="tab" aria-selected="'+(ui.level===l.level)+'" data-action="level" data-level="'+l.level+'">HSK '+l.level+'</button>';
   }).join("");
+  var brand=document.getElementById("brand");
+  if(brand)brand.innerHTML='新HSK'+(ui.help?' <span class="mpy">xīn · new</span>':"");
   document.getElementById("mode-nav").innerHTML=MODES.map(function(m){
-    return '<button class="mode-btn'+(ui.mode===m[0]?" on":"")+'" data-action="mode" data-mode="'+m[0]+'"><span class="hz">'+m[2]+'</span>'+m[1]+'</button>';
-  }).join("");
+    return '<button class="mode-btn'+(ui.mode===m[0]?" on":"")+'" data-action="mode" data-mode="'+m[0]+'" aria-label="'+m[1]+' '+m[2]+' '+m[3]+'"><span class="hz">'+m[2]+'</span>'+m[1]+(ui.help?'<span class="mpy">'+m[3]+'</span>':"")+'</button>';
+  }).join("")
+  +'<button class="mode-btn help-toggle'+(ui.help?" on":"")+'" data-action="help-toggle" aria-pressed="'+ui.help+'" title="Pinyin and English meaning under every Chinese word and sentence. Turn off for real-exam practice.">拼音 pīnyīn + English: '+(ui.help?"ON ✓":"OFF")+'</button>';
 }
 function render(){
   renderHeader();
@@ -459,13 +583,13 @@ function questionHTML(q,picked,attrs,showWhy){
     var mark="";
     if(showWhy&&picked!==null&&i===q.answer)mark='<span style="float:right" class="jade">✓</span>';
     if(showWhy&&picked===i&&i!==q.answer)mark='<span style="float:right" class="accent">✗</span>';
-    return '<button class="'+cls+'" '+attrs+' data-opt="'+i+'" aria-pressed="'+(picked===i)+'"><span class="letter">'+"ABCD"[i]+'.</span><span class="hz">'+esc(opt)+'</span>'+mark+'</button>';
+    return '<button class="'+cls+'" '+attrs+' data-opt="'+i+'" aria-pressed="'+(picked===i)+'"><span class="letter">'+"ABCD"[i]+'.</span><span class="hz">'+esc(opt)+'</span>'+mark+helpHTML(opt)+'</button>';
   }).join("");
   var why="";
   if(showWhy&&picked!==null){
-    why='<p class="why '+(picked===q.answer?"jade":"accent")+'">'+(picked===q.answer?"对了！Correct. ":"不对。Not quite. ")+'<span class="hz dim">'+esc(q.why)+'</span></p>';
+    why='<p class="why '+(picked===q.answer?"jade":"accent")+'">'+(picked===q.answer?"对了"+inlinePy("对了")+"！Correct. ":"不对"+inlinePy("不对")+"。Not quite. ")+'<span class="hz dim">'+esc(q.why)+'</span>'+helpHTML(q.why)+'</p>';
   }
-  return '<div class="q"><p class="hz">'+esc(q.q)+'</p><div class="opts">'+opts+'</div>'+why+'</div>';
+  return '<div class="q"><p class="hz">'+esc(q.q)+'</p>'+helpHTML(q.q)+'<div class="opts">'+opts+'</div>'+why+'</div>';
 }
 
 /* ---- home ---- */
@@ -484,25 +608,30 @@ function viewHome(){
   var lvMocks=progress.mockAttempts.filter(function(m){return m.level===level;});
   var best=lvMocks.length?Math.max.apply(null,lvMocks.map(function(m){return Math.round(m.score/m.total*100);})):null;
   var info=LEVELS[level-1];
-  var html='<section style="padding:24px 0 0"><h1 class="hz">学中文，一步一步来</h1>'
+  var html='<section style="padding:24px 0 0"><h1 class="hz">学中文，一步一步来</h1>'+helpHTML("学中文，一步一步来")
     +'<p class="dim">Learn Chinese step by step — New HSK 1 to 4, all in one place. Your goal: <strong class="accent">HSK 4 · 2,000 words</strong>.</p>'
     +'<div class="level-grid">'+LEVELS.map(function(l){
         var lvWords=WORDS.filter(function(w){return w[2]===l.level;});
         var lvKnown=lvWords.filter(function(w){return known.has(w[2]+":"+w[0]);}).length;
         return '<button class="level-card'+(level===l.level?" on":"")+'" data-action="level" data-level="'+l.level+'" aria-label="Select HSK '+l.level+'">'
           +'<span class="tile hz">'+l.hanzi+'</span><span style="display:block;margin-top:8px;font-size:14px;font-weight:700">HSK '+l.level+'</span>'
+          +(ui.help?'<span class="xs accent" style="display:block">'+esc(pyEnText(l.hanzi))+'</span>':"")
           +'<span class="xs dim" style="display:block">'+l.words.toLocaleString()+' words total</span>'
           +'<span style="display:block;margin-top:8px">'+bar(lvKnown,lvWords.length)+'</span>'
           +'<span class="xs dim" style="display:block;margin-top:4px">'+lvKnown+'/'+lvWords.length+' new known</span></button>';
       }).join("")+'</div>'
-    +'<p class="small dim">HSK '+level+' — '+esc(info.label)+': '+esc(info.can)+'. You know <strong class="jade">'+known.size+'</strong> of the '+WORDS.length.toLocaleString()+' words on this site so far. 加油！</p>'
+    +'<p class="small dim">HSK '+level+' — '+esc(info.label)+': '+esc(info.can)+'. You know <strong class="jade">'+known.size+'</strong> of the '+WORDS.length.toLocaleString()+' words on this site so far. 加油'+inlinePyEn("加油")+'！</p>'
+    +'<p class="small dim">🔊 Tap <strong>Hear</strong> and the word is read <strong>one time only</strong> — tap again if you want to hear it again. 拼音 pīnyīn + English meaning show under every Chinese word and sentence on this site; use the header toggle to turn the help off for real-exam practice.</p>'
     +'<p class="small dim">💾 Your progress saves on this device/browser'+(storageOK?"":" (this browser is blocking saving, so progress lasts only while this page is open)")+' — it does not sync to other phones or computers.</p></section>'
     +'<button class="mock-banner" data-action="mode" data-mode="mock"><span class="tile hz">考</span><span>'
+    +(ui.help?'<span class="xs" style="display:block;opacity:.9">kǎo · exam</span>':"")
     +'<span style="display:block;font-size:18px;font-weight:700">HSK '+level+' mock papers · Paper 1–'+PAPERS_PER_LEVEL+'</span>'
     +'<span class="small" style="display:block;opacity:.85">'+TOTAL_PAPERS+' papers total ('+PAPERS_PER_LEVEL+' per level) · together they cover the whole syllabus · timer · score + explanations'+(best!==null?" · your best: "+best+"%":"")+'</span></span>'
     +'<span aria-hidden="true" style="margin-left:auto;font-size:24px">→</span></button>'
     +'<section class="grid2" aria-label="Study modes">'+cards.map(function(c){
+        var md=MODES.filter(function(m){return m[0]===c[0];})[0];
         return '<button class="mode-card" data-action="mode" data-mode="'+c[0]+'"><span class="big hz">'+c[1]+'</span>'
+          +(ui.help&&md?'<span class="xs accent" style="display:block">'+md[3]+' · '+md[4]+'</span>':"")
           +'<span style="display:block;margin-top:4px;font-weight:700">'+c[2]+'</span>'
           +'<span class="xs dim" style="display:block">'+esc(c[3])+'</span></button>';
       }).join("")+'</section>';
@@ -513,9 +642,9 @@ function viewHome(){
       +'</ul><p class="xs dim">Lessons finished: '+done.size+'</p></section>';
   }
   html+='<section style="margin-top:24px;background:var(--jade-bg);border-radius:16px;padding:16px" class="small" aria-label="About the new HSK 4 exam">'
-    +'<h3 class="hz" style="margin:0">新HSK四级考试 · The new HSK 4 exam</h3>'
+    +'<h3 class="hz" style="margin:0">新HSK四级考试 · The new HSK 4 exam</h3>'+helpHTML("新四级考试")
     +'<p class="dim">Written paper: 70 questions in about 85 minutes — listening 32, reading 32, writing 6 (five picture sentences + a short essay of at least 80 characters). Pass mark 180/300, plus a separate speaking test. The '+TOTAL_PAPERS+' mock papers here ('+PAPERS_PER_LEVEL+' for each level) are shorter practice versions in the same style, and each level’s '+PAPERS_PER_LEVEL+' papers together cover that level’s whole syllabus.</p></section>'
-    +'<footer><p>Word list: New HSK (HSK 3.0) 2025 syllabus levels 1–4 — 1,980 written forms (the syllabus counts 2,000 entries; cumulative totals: HSK 1 = 300, HSK 2 = 500, HSK 3 = 1,000, HSK 4 = 2,000; a few forms repeat across levels). Data: bezlant/hsk-3-vocabulary, CC BY-SA 4.0, English meanings adapted from CC-CEDICT. Level facts: <a href="https://hsk.wordswing.com/vocabulary/" target="_blank" rel="noreferrer">wordswing.com</a>. All lessons, passages and mock questions on this site are original practice material, not official exam papers. Every word and listening lesson uses built-in slow, clear Mandarin recordings with strong tones — Hear plays each word twice (second time slower). Tap 🔊 Hear or Play and turn your sound on.</p></footer>';
+    +'<footer><p>Word list: New HSK (HSK 3.0) 2025 syllabus levels 1–4 — 1,980 written forms (the syllabus counts 2,000 entries; cumulative totals: HSK 1 = 300, HSK 2 = 500, HSK 3 = 1,000, HSK 4 = 2,000; a few forms repeat across levels). Data: bezlant/hsk-3-vocabulary, CC BY-SA 4.0, English meanings adapted from CC-CEDICT. Level facts: <a href="https://hsk.wordswing.com/vocabulary/" target="_blank" rel="noreferrer">wordswing.com</a>. All lessons, passages and mock questions on this site are original practice material, not official exam papers. Every word and listening lesson uses built-in slow, clear Mandarin recordings with strong tones — Tap 🔊 Hear and each word is read one time only, slowly with clear tones — tap again to hear it again. Pinyin and English meaning show under every Chinese word and sentence (header toggle turns the help off). Tap 🔊 Hear or Play and turn your sound on.</p></footer>';
   return html;
 }
 
@@ -524,20 +653,20 @@ function wordsPool(){return WORDS.filter(function(w){return wordsUI.cumulative?w
 function viewWords(){
   var pool=wordsPool(),known=knownSet();
   var knownCount=pool.filter(function(w){return known.has(w[2]+":"+w[0]);}).length;
-  var html='<div style="padding:20px 0"><h2 class="page hz">生词 · HSK '+ui.level+' words</h2>'
-    +'<p class="small dim">'+(wordsUI.cumulative?"All words up to HSK "+ui.level:"New words at HSK "+ui.level)+': '+pool.length+' words · you know <span id="known-count">'+knownCount+'</span>. Tap 🔊 Hear — the word plays twice, slowly, so you can hear the tone (second time slower). Tap ✓ when you know a word.</p>'
+  var html='<div style="padding:20px 0"><h2 class="page hz">生词 · HSK '+ui.level+' words</h2>'+helpHTML("生词")
+    +'<p class="small dim">'+(wordsUI.cumulative?"All words up to HSK "+ui.level:"New words at HSK "+ui.level)+': '+pool.length+' words · you know <span id="known-count">'+knownCount+'</span>. Every word shows pinyin + English meaning. Tap 🔊 Hear — the word is read <strong>one time only</strong>, slowly, so you can hear the tone. Tap Hear again to hear it again. Tap ✓ when you know a word.</p>'
     +'<div id="words-bar" style="margin-top:12px">'+bar(knownCount,pool.length)+'</div>'
     +'<div class="row" style="margin-top:16px">'
     +'<button class="pill'+(wordsUI.tab==="list"?" on":"")+'" data-action="words-tab" data-tab="list">Word list</button>'
     +'<button class="pill'+(wordsUI.tab==="cards"?" on":"")+'" data-action="words-tab" data-tab="cards">Flashcards</button>'
     +'<button class="pill'+(wordsUI.cumulative?" jade-on":"")+'" data-action="words-cumulative" aria-pressed="'+wordsUI.cumulative+'">'+(wordsUI.cumulative?"All up to HSK "+ui.level:"Only new HSK "+ui.level)+'</button></div>'
-    +'<button class="btn primary wide" style="margin-top:12px" data-action="mode" data-mode="writewords">✍️ Write words one by one 写字 →</button>'
+    +'<button class="btn primary wide" style="margin-top:12px" data-action="mode" data-mode="writewords">✍️ Write words one by one 写字'+inlinePyEn("写字")+' →</button>'
     +'<div id="words-body">'+wordsBodyHTML()+'</div></div>';
   return html;
 }
 function wordsBodyHTML(){
   if(wordsUI.tab==="cards")return flashcardsHTML();
-  return '<div class="row" style="margin-top:16px"><input class="search" id="word-search" aria-label="Search words" placeholder="Search 汉字 / pinyin / English…" value="'+esc(wordsUI.query)+'">'
+  return '<div class="row" style="margin-top:16px"><input class="search" id="word-search" aria-label="Search words" placeholder="Search 汉字 hànzì / pinyin / English…" value="'+esc(wordsUI.query)+'">'
     +["all","learning","known"].map(function(f){
         return '<button class="pill'+(wordsUI.filter===f?" dark-on":"")+'" data-action="words-filter" data-filter="'+f+'" aria-pressed="'+(wordsUI.filter===f)+'" style="text-transform:capitalize">'+f+'</button>';
       }).join("")+'</div><div id="word-list">'+wordListHTML()+'</div>';
@@ -559,7 +688,7 @@ function wordListHTML(){
     var key=w[2]+":"+w[0],k=known.has(key);
     return '<div class="word-row"><span class="word-hz hz">'+esc(w[0])+'</span>'
       +'<span style="flex:1;min-width:0"><span class="small accent" style="display:block">'+esc(w[1])+(wordsUI.cumulative?'<span class="xs dim" style="margin-left:8px">HSK '+w[2]+'</span>':"")+'</span>'
-      +'<span class="small dim" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(w[3])+'</span></span>'
+      +'<span class="small dim" style="display:block;overflow-wrap:anywhere">'+esc(w[3])+'</span></span>'
       +hearButtonHTML(w)
       +'<button class="know-btn'+(k?" on":"")+'" data-action="toggle-known" data-key="'+esc(key)+'" aria-pressed="'+k+'" aria-label="Mark '+esc(w[0])+' as '+(k?"not known":"known")+'">✓</button></div>';
   }).join("");
@@ -581,17 +710,17 @@ function flashcardsHTML(){
   var word=flash.deck[flash.i];
   if(!word){
     return '<div class="card" style="margin-top:24px;text-align:center;padding:24px"><p style="font-size:36px;margin:0">🎉</p>'
-      +'<p style="font-weight:700">Deck finished! 你真棒！</p>'
+      +'<p style="font-weight:700">Deck finished! 你真棒'+inlinePyEn("你真棒")+'！</p>'
       +'<button class="btn primary" data-action="flash-reshuffle">Shuffle and go again</button></div>';
   }
   var known=knownSet(),wkey=word[2]+":"+word[0];
   return '<div style="margin-top:20px"><p class="small dim">Card '+(flash.i+1)+' / '+flash.deck.length+(known.has(wkey)?" · you marked this known ✓":"")+'</p>'
-    +'<button class="flash" data-action="flash-flip" aria-label="'+(flash.flipped?"Hide meaning":"Show meaning")+'">'
+    +'<div class="flash" aria-label="Flashcard with hanzi, pinyin and English meaning">'
     +'<span class="hz" style="font-size:60px;font-weight:700">'+esc(word[0])+'</span>'
-    +(flash.flipped
-      ?'<span class="accent" style="margin-top:12px;font-size:20px">'+esc(word[1])+'</span><span style="margin-top:4px;font-size:18px">'+esc(word[3])+'</span>'
-      :'<span class="small dim" style="margin-top:16px">Tap the card to see pinyin + meaning</span>')
-    +'</button>'
+    +'<span class="accent" style="margin-top:12px;font-size:22px">'+esc(word[1])+'</span>'
+    +'<span style="margin-top:4px;font-size:19px;text-align:center">'+esc(word[3])+'</span>'
+    +'<span class="small dim" style="margin-top:16px">汉字 hànzì · 拼音 pīnyīn · English meaning — tap 🔊 Hear, the word is read one time</span>'
+    +'</div>'
     +'<div style="text-align:center;margin-top:14px">'+hearButtonHTML(word,"big")+'</div>'
     +'<div class="grid2" style="margin-top:14px"><button class="btn" style="border-radius:12px;padding:14px" data-action="flash-next" data-know="0">Still learning</button>'
     +'<button class="btn jade" style="border-radius:12px;padding:14px" data-action="flash-next" data-know="1">I know it ✓</button></div>'
@@ -630,9 +759,9 @@ function writeAnswerHTML(word){
 }
 function writeFeedbackHTML(word){
   if(writeUI.feedbackKind==="right")
-    return '✓ Correct! 对了！ <span class="hz">'+esc(word[0])+'</span><br><span class="small">Tap “I can write it”, then Next.</span>';
+    return '✓ Correct! 对了'+inlinePy("对了")+'！ <span class="hz">'+esc(word[0])+'</span> <span class="small">'+esc(word[1])+' · '+esc(word[3])+'</span><br><span class="small">Tap “I can write it”, then Next.</span>';
   if(writeUI.feedbackKind==="wrong")
-    return '✗ Not yet. Correct word is <span class="hz">'+esc(word[0])+'</span><br><span class="small">Look at it, clear the drawing box, and write it again.</span>';
+    return '✗ Not yet. Correct word is <span class="hz">'+esc(word[0])+'</span> <span class="small">'+esc(word[1])+' · '+esc(word[3])+'</span><br><span class="small">Look at it, clear the drawing box, and write it again.</span>';
   if(writeUI.feedbackKind==="empty")
     return 'Type the Chinese word first, then tap Check.';
   return "";
@@ -672,7 +801,7 @@ function viewWriteWords(){
   var done=writeDoneCount(ui.level);
   var isWritable=writeProgress().writable.indexOf(writeKey(ui.level,word))>=0;
   var syllabus=LEVELS[ui.level-1].words;
-  var html='<div style="padding:20px 0"><h2 class="page hz">写字 · Write words one by one</h2>'
+  var html='<div style="padding:20px 0"><h2 class="page hz">写字 · Write words one by one</h2>'+helpHTML("写字")
     +'<p class="small dim">Write the whole HSK word list, one word at a time. Your place and your ✓ words save on this phone/browser — stop any time and come back to the same word.</p>'
     +'<div class="write-levels" role="group" aria-label="Choose HSK level to write">'
     +LEVELS.map(function(l){
@@ -696,7 +825,7 @@ function viewWriteWords(){
     +'<p class="write-pinyin">'+esc(word[1])+'</p>'
     +'<p class="write-meaning">'+esc(word[3])+'</p>'
     +'<div style="margin-top:12px">'+hearButtonHTML(word,"big")+'</div>'
-    +'<p class="xs dim" style="margin:6px 0 0">Tap Hear — it plays twice, slowly, with clear tones — then write it.</p>'
+    +'<p class="xs dim" style="margin:6px 0 0">Tap Hear — the word is read one time only, slowly, with clear tones — then write it. Tap Hear again to hear it again.</p>'
     +'<div class="write-answer" id="write-answer" aria-live="polite">'+writeAnswerHTML(word)+'</div>'
     +'<p class="xs dim" id="write-answer-hint" style="margin:0">'+(writeUI.revealed?"Compare it with your writing.":"The hanzi is hidden until you tap Show answer or Check.")+'</p>'
     +'</section>'
@@ -718,7 +847,7 @@ function viewWriteWords(){
     +'<section class="card" style="margin-top:12px" aria-label="Type the word">'
     +'<h3 style="margin:0">3. Or type it ⌨️</h3>'
     +'<label class="small dim" for="write-typed">Type the hanzi, then tap Check.</label>'
-    +'<div class="type-row"><input class="type-input hz" id="write-typed" lang="zh" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="在这里写汉字" value="'+esc(writeUI.typed)+'">'
+    +'<div class="type-row"><input class="type-input hz" id="write-typed" lang="zh" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="写汉字 xiě hànzì" value="'+esc(writeUI.typed)+'">'
     +'<button class="btn primary" style="border-radius:12px;padding:0 22px" data-action="write-check">Check</button></div>'
     +'<div class="feedback '+writeUI.feedbackKind+'" id="write-feedback" role="status" aria-live="polite" style="display:'+(writeUI.feedbackKind?"block":"none")+'">'+writeFeedbackHTML(word)+'</div>'
     +'</section>'
@@ -796,18 +925,18 @@ window.addEventListener("resize",function(){
 function viewGrammar(){
   var items=GRAMMAR.filter(function(g){return g.level===ui.level;}),done=doneSet();
   if(grammarOpen===null&&items.length)grammarOpen=items[0].id;
-  return '<div style="padding:20px 0"><h2 class="page hz">语法 · HSK '+ui.level+' grammar</h2>'
+  return '<div style="padding:20px 0"><h2 class="page hz">语法 · HSK '+ui.level+' grammar</h2>'+helpHTML("语法")
     +'<p class="small dim">'+items.filter(function(g){return done.has(g.id);}).length+'/'+items.length+' finished. Open a point, read the examples, answer the check question.</p>'
     +items.map(function(g){
       var open=grammarOpen===g.id,picked=(g.id in picks)?picks[g.id]:null;
       var html='<section class="card" style="margin-top:12px;padding:0;overflow:hidden">'
         +'<button data-action="grammar-toggle" data-id="'+g.id+'" aria-expanded="'+open+'" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:16px">'
         +'<span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;flex-shrink:0;border-radius:999px;font-size:14px;'+(done.has(g.id)?"background:var(--jade);color:#fff":"background:var(--jade-bg);color:var(--dim)")+'">'+(done.has(g.id)?"✓":"法")+'</span>'
-        +'<span style="flex:1"><span class="hz" style="display:block;font-weight:700">'+esc(g.title)+'</span>'
-        +'<span class="hz small accent" style="display:block">'+esc(g.pattern)+'</span></span>'
+        +'<span style="flex:1"><span class="hz" style="display:block;font-weight:700">'+esc(g.title)+'</span>'+pyHTML(g.title)
+        +'<span class="hz small accent" style="display:block">'+esc(g.pattern)+'</span>'+helpHTML(g.pattern)+'</span>'
         +'<span aria-hidden="true">'+(open?"▾":"▸")+'</span></button>';
       if(open){
-        html+='<div style="border-top:1px solid var(--border);padding:12px 16px 16px"><p class="small" style="line-height:1.6">'+esc(g.explain)+'</p>'
+        html+='<div style="border-top:1px solid var(--border);padding:12px 16px 16px"><p class="small" style="line-height:1.6">'+esc(g.explain)+'</p>'+helpHTML(g.explain)
           +g.examples.map(function(ex){
             return '<div class="example"><span class="hz" style="display:block;font-size:18px">'+esc(ex[0])+'</span>'
               +'<span class="small accent" style="display:block">'+esc(ex[1])+'</span>'
@@ -823,12 +952,12 @@ function viewGrammar(){
 /* ---- listening ---- */
 function transcriptHTML(item){
   return '<div class="transcript">'+item.transcript.map(function(line){
-    return '<p class="hz" style="font-size:18px;margin:4px 0">'+(line[0]?"<strong>"+esc(line[0])+"：</strong>":"")+esc(line[1])+'</p>';
+    return '<p class="hz" style="font-size:18px;margin:4px 0">'+(line[0]?"<strong>"+esc(line[0])+"：</strong>":"")+esc(line[1])+'</p>'+pyHTML(line[1])+helpHTML(line[1]).replace(/<span class="py">[^<]*<\/span>/,"");
   }).join("")+'<p class="small dim">'+esc(item.translation)+'</p></div>';
 }
 function viewListening(){
   var items=LISTENING.filter(function(l){return l.level===ui.level;}),done=doneSet();
-  return '<div style="padding:20px 0"><h2 class="page hz">听力 · HSK '+ui.level+' listening</h2>'
+  return '<div style="padding:20px 0"><h2 class="page hz">听力 · HSK '+ui.level+' listening</h2>'+helpHTML("听力")
     +'<p class="small dim">Tap Play, listen first, answer the questions, then open the transcript to check. In the real HSK 4 exam you hear each recording only once!</p>'
     +'<p id="audio-note" class="small accent" style="display:none" role="alert"></p>'
     +items.map(function(item,n){
@@ -841,7 +970,7 @@ function viewListening(){
           var pid=item.id+"-"+qi;
           return questionHTML(q,(pid in picks)?picks[pid]:null,'data-action="listen-answer" data-id="'+item.id+'" data-qi="'+qi+'"',true);
         }).join("");
-      if(allRight)html+='<p class="jade" style="font-weight:600">全部答对了！All correct 🎉</p>';
+      if(allRight)html+='<p class="jade" style="font-weight:600">全部答对了'+inlinePy("全部答对了")+'！All correct 🎉</p>';
       if(answered){
         html+='<button class="link" data-action="toggle-text" data-id="'+item.id+'" aria-expanded="'+!!showText[item.id]+'">'+(showText[item.id]?"Hide transcript":"Show transcript + translation")+'</button>';
         if(showText[item.id])html+=transcriptHTML(item);
@@ -855,12 +984,12 @@ function viewListening(){
 /* ---- reading ---- */
 function viewReading(){
   var items=READING.filter(function(r){return r.level===ui.level;}),done=doneSet();
-  return '<div style="padding:20px 0"><h2 class="page hz">阅读 · HSK '+ui.level+' reading</h2>'
-    +'<p class="small dim">Read the passage, use the word help, then answer. No pinyin in the real exam from HSK 4 — practise reading characters!</p>'
+  return '<div style="padding:20px 0"><h2 class="page hz">阅读 · HSK '+ui.level+' reading</h2>'+helpHTML("阅读")
+    +'<p class="small dim">Read the passage — pinyin + English meaning show under every paragraph, with the full English translation. Turn the header help OFF to practise like the real exam (no pinyin in the real HSK 4 exam).</p>'
     +items.map(function(item){
       var html='<section class="card" style="margin-top:16px" aria-label="Reading: '+esc(item.title)+'">'
-        +'<h3 class="hz" style="margin:0;font-size:18px">'+esc(item.title)+(done.has(item.id)?' <span class="small jade">✓ finished</span>':"")+'</h3>'
-        +item.passage.map(function(p){return '<p class="hz" style="font-size:18px;line-height:1.7">'+esc(p)+'</p>';}).join("")
+        +'<h3 class="hz" style="margin:0;font-size:18px">'+esc(item.title)+(done.has(item.id)?' <span class="small jade">✓ finished</span>':"")+'</h3>'+pyHTML(item.title)
+        +item.passage.map(function(p){return '<p class="hz" style="font-size:18px;line-height:1.7">'+esc(p)+'</p>'+helpHTML(p);}).join("")
         +'<div style="margin-top:12px">'+item.glossary.map(function(g){
             return '<span class="gloss"><span class="hz" style="font-weight:700">'+esc(g[0])+'</span> '+esc(g[1])+' · '+esc(g[2])+'</span>';
           }).join("")+'</div>'
@@ -868,8 +997,8 @@ function viewReading(){
           var pid=item.id+"-"+qi;
           return questionHTML(q,(pid in picks)?picks[pid]:null,'data-action="read-answer" data-id="'+item.id+'" data-qi="'+qi+'"',true);
         }).join("")
-        +'<button class="link" data-action="toggle-text" data-id="'+item.id+'" aria-expanded="'+!!showText[item.id]+'">'+(showText[item.id]?"Hide translation":"Show English translation")+'</button>';
-      if(showText[item.id])html+='<p class="transcript small dim">'+esc(item.translation)+'</p>';
+        +(ui.help?"":'<button class="link" data-action="toggle-text" data-id="'+item.id+'" aria-expanded="'+!!showText[item.id]+'">'+(showText[item.id]?"Hide translation":"Show English translation")+'</button>');
+      if(ui.help||showText[item.id])html+='<p class="transcript small dim"><strong>English translation:</strong> '+esc(item.translation)+'</p>';
       return html+'</section>';
     }).join("")+'</div>';
 }
@@ -880,23 +1009,23 @@ function promptCardHTML(p,done){
   var text=progress.drafts[p.id]||"",chars=charCount(text);
   return '<section class="card" style="margin-top:16px" aria-label="Writing: '+esc(p.title)+'">'
     +'<h4 style="margin:0">'+esc(p.title)+(done?' <span class="jade">✓ finished</span>':"")+'</h4>'
-    +'<p class="hz" style="font-size:18px;margin:4px 0">'+esc(p.promptZh)+'</p>'
+    +'<p class="hz" style="font-size:18px;margin:4px 0">'+esc(p.promptZh)+'</p>'+pyHTML(p.promptZh)
     +'<p class="small dim" style="margin:0">'+esc(p.promptEn)+'</p>'
     +'<label class="small" style="display:block;margin-top:12px;font-weight:600" for="write-'+p.id+'">Your writing</label>'
-    +'<textarea class="hz draft-input" id="write-'+p.id+'" data-id="'+p.id+'" data-min="'+p.minChars+'" rows="5" maxlength="4000" placeholder="在这里写中文… Write Chinese here…">'+esc(text)+'</textarea>'
+    +'<textarea class="hz draft-input" id="write-'+p.id+'" data-id="'+p.id+'" data-min="'+p.minChars+'" rows="5" maxlength="4000" placeholder="在这里写中文… zài zhèlǐ xiě Zhōngwén… Write Chinese here…">'+esc(text)+'</textarea>'
     +'<div class="row" style="margin-top:4px"><span class="small '+(chars>=p.minChars?"jade":"dim")+'" id="count-'+p.id+'" style="'+(chars>=p.minChars?"font-weight:600":"")+'">'+chars+' / '+p.minChars+' characters</span>'
     +'<span style="flex:1" id="bar-'+p.id+'">'+bar(chars,p.minChars)+'</span></div>'
     +'<div class="row" style="margin-top:12px"><button class="btn primary" data-action="save-draft" data-id="'+p.id+'" data-min="'+p.minChars+'">Save writing</button>'
     +'<button class="btn" data-action="toggle-text" data-id="model-'+p.id+'" aria-expanded="'+!!showText["model-"+p.id]+'">'+(showText["model-"+p.id]?"Hide model answer":"See model answer")+'</button>'
     +'<span class="small jade" id="saved-'+p.id+'"></span></div>'
-    +(showText["model-"+p.id]?'<p class="hz transcript" style="font-size:18px;line-height:1.7">'+esc(p.model)+'</p>':"")
+    +(showText["model-"+p.id]?'<p class="hz transcript" style="font-size:18px;line-height:1.7">'+esc(p.model)+'</p>'+helpHTML(p.model):"")
     +'</section>';
 }
 function viewWriting(){
   var done=doneSet();
   var reorders=REORDER.filter(function(r){return r.level===ui.level;});
   var prompts=WRITING.filter(function(p){return p.level===ui.level;});
-  var html='<div style="padding:20px 0"><h2 class="page hz">书写 · HSK '+ui.level+' writing</h2>'
+  var html='<div style="padding:20px 0"><h2 class="page hz">书写 · HSK '+ui.level+' writing</h2>'+helpHTML("书写")
     +'<h3 style="margin:16px 0 0">1. Put the words in order</h3>'
     +'<p class="small dim">Tap the word cards in the right order to make a sentence.</p>'
     +reorders.map(function(r){
@@ -904,13 +1033,13 @@ function viewWriting(){
       var built=st.picked.map(function(i){return r.chips[i];}).join("");
       var h='<section class="card" style="margin-top:16px" aria-label="Sentence order: '+esc(r.hint)+'">'
         +'<p class="small dim" style="margin:0">'+esc(r.hint)+(done.has(r.id)?' <span class="jade">✓ finished</span>':"")+'</p>'
-        +'<div class="sentence hz" aria-live="polite">'+(built?esc(built)+"。":'<span class="dim" style="font-size:16px">Your sentence…</span>')+'</div>'
+        +'<div class="sentence hz" aria-live="polite">'+(built?esc(built)+"。":'<span class="dim" style="font-size:16px">Your sentence…</span>')+'</div>'+(built?helpHTML(built):"")
         +'<div class="row" style="margin-top:12px">'+r.chips.map(function(chip,i){
-            return '<button class="chip hz" data-action="reorder-pick" data-id="'+r.id+'" data-i="'+i+'" '+(st.picked.indexOf(i)>=0?"disabled":"")+' aria-label="Add word '+esc(chip)+' to sentence: '+esc(r.hint)+'">'+esc(chip)+'</button>';
+            return '<button class="chip hz" data-action="reorder-pick" data-id="'+r.id+'" data-i="'+i+'" '+(st.picked.indexOf(i)>=0?"disabled":"")+' aria-label="Add word '+esc(chip)+' '+esc(pyEnText(chip))+' to sentence: '+esc(r.hint)+'">'+esc(chip)+helpHTML(chip)+'</button>';
           }).join("")+'</div>'
         +'<div class="row" style="margin-top:12px"><button class="btn primary" data-action="reorder-check" data-id="'+r.id+'" '+(st.picked.length!==r.chips.length?"disabled":"")+'>Check</button>'
         +'<button class="btn" data-action="reorder-clear" data-id="'+r.id+'">Clear</button></div>';
-      if(st.result===true)h+='<p class="jade" style="font-weight:600">对了！Correct sentence 🎉</p>';
+      if(st.result===true)h+='<p class="jade" style="font-weight:600">对了'+inlinePy("对了")+'！Correct sentence 🎉</p>'+helpHTML(r.answer);
       if(st.result===false)h+='<p class="small accent">Not yet — try again. Hint: '+esc(r.hint)+'</p>';
       return h+'</section>';
     }).join("")
@@ -930,10 +1059,10 @@ function startQuiz(){
   render();
 }
 function viewQuiz(){
-  var html='<div style="padding:20px 0"><h2 class="page hz">小测验 · HSK '+ui.level+' quiz</h2>';
+  var html='<div style="padding:20px 0"><h2 class="page hz">小测验 · HSK '+ui.level+' quiz</h2>'+helpHTML("小测验");
   if(!quiz){
     var mine=progress.quizAttempts.filter(function(a){return a.level===ui.level;});
-    html+='<div class="card" style="margin-top:16px;text-align:center;padding:20px"><p class="hz" style="font-size:48px;margin:0">测</p>'
+    html+='<div class="card" style="margin-top:16px;text-align:center;padding:20px"><p class="hz" style="font-size:48px;margin:0">测</p>'+helpHTML("测")
       +'<p class="dim">10 questions: HSK '+ui.level+' words + grammar. New questions every time.</p>'
       +'<button class="btn primary" style="padding:12px 24px" data-action="quiz-start">Start quiz</button>'
       +(mine.length?'<p class="small dim">Last scores: '+mine.slice(0,5).map(function(a){return a.score+"/"+a.total;}).join(" · ")+'</p>':"")
@@ -949,7 +1078,7 @@ function viewQuiz(){
     var s=quiz.score;
     html+='<div class="card" style="margin-top:16px;text-align:center;padding:24px"><p style="font-size:48px;margin:0">'+(s>=8?"🏆":s>=5?"👍":"💪")+'</p>'
       +'<p style="font-size:24px;font-weight:700;margin:8px 0 0">'+s+' / '+quiz.qs.length+'</p>'
-      +'<p class="dim">'+(s>=8?"太棒了！Excellent!":s>=5?"不错！Good — keep going.":"加油！Review the words and try again.")+'</p>'
+      +'<p class="dim">'+(s>=8?"太棒了"+inlinePy("太棒了")+"！Excellent!":s>=5?"不错"+inlinePy("不错")+"！Good — keep going.":"加油"+inlinePy("加油")+"！Review the words and try again.")+'</p>'
       +'<button class="btn primary" style="padding:12px 24px" data-action="quiz-start">New quiz</button></div>';
   }
   return html+'</div>';
@@ -1019,7 +1148,7 @@ function viewMock(){
   var readQ=def.reading.reduce(function(n,i){return n+i.questions.length;},0);
   var levelGrammar=GRAMMAR.filter(function(g){return g.level===level;});
   var grammarItems=(GRAMMAR_PAIRS[mock.paper-1]||[0,1]).map(function(i){return levelGrammar[i];}).filter(Boolean);
-  var html='<div style="padding:20px 0"><h2 class="page hz">模拟考试 · HSK '+level+' mock papers</h2>'
+  var html='<div style="padding:20px 0"><h2 class="page hz">模拟考试 · HSK '+level+' mock papers</h2>'+helpHTML("模拟考试")
     +'<p class="small dim"><strong style="color:var(--text)">'+TOTAL_PAPERS+' practice papers total — '+PAPERS_PER_LEVEL+' papers for each level.</strong> '
     +'The '+PAPERS_PER_LEVEL+' HSK '+level+' papers together cover the whole HSK '+level+' syllabus ('+info.words.toLocaleString()+' words'+(level>1?", including earlier-level words":"")+'): '
     +'each paper has its own listening, reading, topics, grammar points and part of the word list. '
@@ -1036,13 +1165,14 @@ function viewMock(){
       }).join("")+'</div>'
     +'<div class="card" style="margin-top:16px;padding:20px"><h3 style="margin:0">HSK '+level+' · Paper '+mock.paper+' — '+esc(def.topics)+'</h3>'
     +'<ul class="small" style="line-height:1.9;padding-left:18px">'
-    +'<li>🎧 <strong>Listening 听力</strong> — '+def.listening.length+' recordings, '+listenQ+' questions</li>'
-    +'<li>📖 <strong>Reading 阅读</strong> — '+def.reading.length+' passages, '+readQ+' questions</li>'
-    +'<li>✏️ <strong>Words &amp; grammar</strong> — 8 questions: grammar '+grammarItems.map(function(g){return esc(g.title);}).join(" · ")+'; words from part '+mock.paper+' of '+PAPERS_PER_LEVEL+' of the HSK '+level+' word list ('+bandSize+' words in this part — you have covered about '+bandCovered+' of them; redo for the next words)</li>'
-    +(level>1&&def.writing?'<li>🖊️ <strong>Writing 书写</strong> — '+esc(def.writing.title)+' (self-check with model answer, not in the score)</li>':"")
+    +'<li>🎧 <strong>Listening 听力'+inlinePy("听力")+'</strong> — '+def.listening.length+' recordings, '+listenQ+' questions</li>'
+    +'<li>📖 <strong>Reading 阅读'+inlinePy("阅读")+'</strong> — '+def.reading.length+' passages, '+readQ+' questions</li>'
+    +'<li>✏️ <strong>Words &amp; grammar 词语和语法'+inlinePy("词语和语法")+'</strong> — 8 questions: grammar '+grammarItems.map(function(g){return esc(g.title)+(ui.help?" ("+esc(pyText(g.title))+")":"");}).join(" · ")+'; words from part '+mock.paper+' of '+PAPERS_PER_LEVEL+' of the HSK '+level+' word list ('+bandSize+' words in this part — you have covered about '+bandCovered+' of them; redo for the next words)</li>'
+    +(level>1&&def.writing?'<li>🖊️ <strong>Writing 书写'+inlinePy("书写")+'</strong> — '+esc(def.writing.title)+' (self-check with model answer, not in the score)</li>':"")
     +(level===1?'<li>ℹ️ New HSK 1 has listening + reading only — no writing section.</li>':"")
     +'<li>⏱️ <strong>Time: '+MOCK_MINUTES[level]+' minutes</strong> · 20 questions · answers checked at the end with explanations</li></ul>'
-    +'<button class="btn primary wide" data-action="mock-start">Start HSK '+level+' Paper '+mock.paper+' 开始</button></div>';
+    +'<p class="small dim">拼音 pīnyīn + English help is <strong>'+(ui.help?"ON":"OFF")+'</strong> — every Chinese question, option and passage shows pinyin and English meaning. Turn it OFF in the header to practise like the real exam.</p>'
+    +'<button class="btn primary wide" data-action="mock-start">Start HSK '+level+' Paper '+mock.paper+' 开始'+inlinePy("开始")+'</button></div>';
   var mine=mockAttempts();
   if(mine.length){
     html+='<section class="card" style="margin-top:16px" aria-label="Mock paper history"><h3 style="margin:0">Your HSK '+level+' mock history</h3>'
@@ -1067,33 +1197,36 @@ function viewMockRunning(){
     +'<span class="mono" id="mock-timer" aria-label="Time left">⏱ '+fmtTime(mock.secsLeft)+'</span>'
     +'<span class="small dim" id="mock-answered">'+answered+'/'+mock.qs.length+' answered</span></div>'
     +'<p id="audio-note" class="small accent" style="display:none" role="alert"></p>'
-    +'<h3 class="hz" style="font-size:20px;margin:24px 0 0">一、听力 Listening</h3>'
+    +'<h3 class="hz" style="font-size:20px;margin:24px 0 0">一、听力 Listening</h3>'+pyHTML("一、听力")
     +def.listening.map(function(item,n){
         return '<section class="card" style="margin-top:12px" aria-label="Mock listening '+(n+1)+'"><p class="small" style="font-weight:600;margin:0">Recording '+(n+1)+'</p>'
           +'<button class="play-btn" data-action="play" data-play="'+item.id+'" data-id="'+item.id+'" aria-label="Play recording">▶ Play 播放</button>'
           +mock.qs.filter(function(mq){return mq.contextId===item.id;}).map(renderQ).join("")+'</section>';
       }).join("")
-    +'<h3 class="hz" style="font-size:20px;margin:32px 0 0">二、阅读 Reading</h3>'
+    +'<h3 class="hz" style="font-size:20px;margin:32px 0 0">二、阅读 Reading</h3>'+pyHTML("二、阅读")
     +def.reading.map(function(item,n){
         return '<section class="card" style="margin-top:12px" aria-label="Mock reading '+(n+1)+'">'
-          +item.passage.map(function(p){return '<p class="hz" style="font-size:18px;line-height:1.7;margin:4px 0">'+esc(p)+'</p>';}).join("")
+          +(ui.help?'<h4 class="hz" style="margin:0;font-size:17px">'+esc(item.title)+'</h4>'+pyHTML(item.title):"")
+          +item.passage.map(function(p){return '<p class="hz" style="font-size:18px;line-height:1.7;margin:4px 0">'+esc(p)+'</p>'+helpHTML(p);}).join("")
+          +(ui.help&&item.glossary?'<div style="margin-top:12px">'+item.glossary.map(function(g){return '<span class="gloss"><span class="hz" style="font-weight:700">'+esc(g[0])+'</span> '+esc(g[1])+' · '+esc(g[2])+'</span>';}).join("")+'</div>':"")
+          +(ui.help&&item.translation?'<p class="transcript small dim"><strong>English translation:</strong> '+esc(item.translation)+'</p>':"")
           +mock.qs.filter(function(mq){return mq.contextId===item.id;}).map(renderQ).join("")+'</section>';
       }).join("")
-    +'<h3 class="hz" style="font-size:20px;margin:32px 0 0">三、词语和语法 Words &amp; grammar</h3>'
+    +'<h3 class="hz" style="font-size:20px;margin:32px 0 0">三、词语和语法 Words &amp; grammar</h3>'+pyHTML("三、词语和语法")
     +'<section class="card" style="margin-top:12px">'
     +mock.qs.filter(function(mq){return mq.section.indexOf("Words")===0;}).map(renderQ).join("")+'</section>';
   if(level>1&&def.writing){
-    html+='<h3 class="hz" style="font-size:20px;margin:32px 0 0">四、书写 Writing</h3>'
-      +'<section class="card" style="margin-top:12px"><p class="hz" style="font-size:18px;margin:0">'+esc(def.writing.promptZh)+'</p>'
+    html+='<h3 class="hz" style="font-size:20px;margin:32px 0 0">四、书写 Writing</h3>'+pyHTML("四、书写")
+      +'<section class="card" style="margin-top:12px"><p class="hz" style="font-size:18px;margin:0">'+esc(def.writing.promptZh)+'</p>'+pyHTML(def.writing.promptZh)
       +'<p class="small dim">'+esc(def.writing.promptEn)+'</p>'
       +'<label class="small" style="display:block;font-weight:600" for="mock-writing">Your writing (self-check after you submit)</label>'
-      +'<textarea class="hz" id="mock-writing" rows="5" maxlength="4000" placeholder="在这里写中文…">'+esc(mock.writing)+'</textarea>'
+      +'<textarea class="hz" id="mock-writing" rows="5" maxlength="4000" placeholder="在这里写中文… zài zhèlǐ xiě Zhōngwén…">'+esc(mock.writing)+'</textarea>'
       +'<p class="small dim" id="mock-writing-count">'+charCount(mock.writing)+' / '+def.writing.minChars+' characters</p></section>';
   }
   if(mock.confirming&&answered<mock.qs.length)
     html+='<p class="small" role="alert" style="margin-top:16px;border:1px solid var(--amber);background:var(--surface);border-radius:12px;padding:12px">You still have '+(mock.qs.length-answered)+' unanswered question'+(mock.qs.length-answered>1?"s":"")+'. Submit anyway?</p>';
   html+='<button class="btn primary wide" style="margin-top:16px;padding:16px" data-action="mock-submit">'
-    +(mock.confirming&&answered<mock.qs.length?"Yes, submit my paper":"Submit paper 交卷")+'</button>'
+    +(mock.confirming&&answered<mock.qs.length?"Yes, submit my paper":"Submit paper 交卷"+inlinePy("交卷"))+'</button>'
     +'<button class="link dim" style="width:100%" data-action="mock-quit">Quit without submitting</button></div>';
   return html;
 }
@@ -1103,13 +1236,13 @@ function viewMockDone(){
   var html='<div style="padding:20px 0"><div class="card" style="text-align:center;padding:24px">'
     +'<p style="font-size:48px;margin:0">'+(pct>=80?"🏆":pct>=60?"🎉":"💪")+'</p>'
     +'<h2 style="font-size:24px;margin:8px 0 0">HSK '+level+' Paper '+mock.paper+': '+score+'/'+mock.qs.length+' ('+pct+'%)</h2>'
-    +'<p class="dim">'+(pct>=60?"通过了！That is a pass-level score (real exam pass ≈ 60%).":"Keep practising — review the explanations below, then redo the paper.")+'</p>'
+    +'<p class="dim">'+(pct>=60?"通过了"+inlinePy("通过了")+"！That is a pass-level score (real exam pass ≈ 60%).":"Keep practising — review the explanations below, then redo the paper.")+'</p>'
     +'<div style="max-width:384px;margin:16px auto 0;text-align:left">'
     +mockSections().map(function(s){
-        return '<div style="margin-top:8px"><div class="row small" style="justify-content:space-between"><span>'+esc(s[0])+'</span><strong>'+s[1].score+'/'+s[1].total+'</strong></div>'+bar(s[1].score,s[1].total)+'</div>';
+        return '<div style="margin-top:8px"><div class="row small" style="justify-content:space-between"><span>'+esc(s[0])+inlinePy(s[0])+'</span><strong>'+s[1].score+'/'+s[1].total+'</strong></div>'+bar(s[1].score,s[1].total)+'</div>';
       }).join("")+'</div>'
     +'<div class="row" style="justify-content:center;margin-top:20px">'
-    +'<button class="btn primary" style="padding:12px 24px" data-action="mock-start">Redo Paper '+mock.paper+' 再做一次</button>'
+    +'<button class="btn primary" style="padding:12px 24px" data-action="mock-start">Redo Paper '+mock.paper+' 再做一次'+inlinePy("再做一次")+'</button>'
     +'<button class="btn" style="padding:12px 24px" data-action="mock-intro">Choose another paper</button></div></div>'
     +'<details class="card" style="margin-top:24px"><summary>Listening transcripts + translations</summary>'
     +def.listening.map(function(item,n){
@@ -1118,20 +1251,21 @@ function viewMockDone(){
     +'<h3 style="margin:24px 0 0">Check your answers</h3>'
     +mock.qs.map(function(mq,i){
         var picked=mock.answers[i],right=picked===mq.q.answer;
-        return '<section class="card" style="margin-top:12px"><p class="xs dim" style="margin:0">'+(i+1)+'. '+esc(mq.section)+' · '
+        return '<section class="card" style="margin-top:12px"><p class="xs dim" style="margin:0">'+(i+1)+'. '+esc(mq.section)+inlinePy(mq.section)+' · '
           +(right?'<span class="jade" style="font-weight:700">✓ correct</span>':'<span class="accent" style="font-weight:700">✗ '+(picked===undefined?"no answer":"wrong")+'</span>')+'</p>'
-          +'<p class="hz" style="font-weight:600;margin:4px 0">'+esc(mq.q.q)+'</p>'
-          +'<p class="small" style="margin:4px 0">Correct answer: <span class="hz jade" style="font-weight:700">'+"ABCD"[mq.q.answer]+'. '+esc(mq.q.options[mq.q.answer])+'</span>'
-          +(picked!==undefined&&!right?'<span class="dim"> · you chose '+"ABCD"[picked]+'. <span class="hz">'+esc(mq.q.options[picked])+'</span></span>':"")+'</p>'
-          +'<p class="hz small dim" style="margin:4px 0">'+esc(mq.q.why)+'</p></section>';
+          +'<p class="hz" style="font-weight:600;margin:4px 0">'+esc(mq.q.q)+'</p>'+helpHTML(mq.q.q)
+          +'<p class="small" style="margin:4px 0">Correct answer: <span class="hz jade" style="font-weight:700">'+"ABCD"[mq.q.answer]+'. '+esc(mq.q.options[mq.q.answer])+'</span>'+inlinePyEn(mq.q.options[mq.q.answer])
+          +(picked!==undefined&&!right?'<span class="dim"> · you chose '+"ABCD"[picked]+'. <span class="hz">'+esc(mq.q.options[picked])+'</span>'+inlinePyEn(mq.q.options[picked])+'</span>':"")+'</p>'
+          +'<p class="hz small dim" style="margin:4px 0">'+esc(mq.q.why)+'</p>'+helpHTML(mq.q.why)+'</section>';
       }).join("");
   if(level>1&&def.writing){
     html+='<section class="card" style="margin-top:16px"><h3 style="margin:0">Writing self-check</h3>'
-      +'<p class="hz">'+esc(def.writing.promptZh)+'</p>'
+      +'<p class="hz">'+esc(def.writing.promptZh)+'</p>'+pyHTML(def.writing.promptZh)
+      +'<p class="small dim">'+esc(def.writing.promptEn)+'</p>'
       +'<p class="small dim">Your writing ('+charCount(mock.writing)+' characters):</p>'
-      +'<p class="hz" style="background:var(--bg);border-radius:12px;padding:12px;font-size:18px">'+(mock.writing?esc(mock.writing):"（没有写）")+'</p>'
+      +'<p class="hz" style="background:var(--bg);border-radius:12px;padding:12px;font-size:18px">'+(mock.writing?esc(mock.writing):"（没有写）"+inlinePyEn("没有写"))+'</p>'+(mock.writing?helpHTML(mock.writing):"")
       +'<p class="small dim">Model answer:</p>'
-      +'<p class="hz transcript" style="font-size:18px;line-height:1.7">'+esc(def.writing.model)+'</p></section>';
+      +'<p class="hz transcript" style="font-size:18px;line-height:1.7">'+esc(def.writing.model)+'</p>'+helpHTML(def.writing.model)+'</section>';
   }
   return html+'</div>';
 }
@@ -1147,6 +1281,7 @@ document.addEventListener("click",function(e){
   var a=btn.getAttribute("data-action");
   if(a==="level"){var lv=+btn.getAttribute("data-level");if(lv!==ui.level){stopAudio();stopWordAudio();ui.level=lv;quiz=null;mock.phase="intro";clearInterval(mock.timer);grammarOpen=null;wordsUI.shown=50;render();}}
   else if(a==="mode"){go(btn.getAttribute("data-mode"));}
+  else if(a==="help-toggle"){ui.help=!ui.help;render();}
   else if(a==="hear"){playWord(+btn.getAttribute("data-hear"));}
   else if(a==="words-tab"){stopWordAudio();wordsUI.tab=btn.getAttribute("data-tab");render();}
   else if(a==="words-cumulative"){stopWordAudio();wordsUI.cumulative=!wordsUI.cumulative;wordsUI.shown=50;render();}
